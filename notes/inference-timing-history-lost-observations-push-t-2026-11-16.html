@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>When to run inference: history, lost observations and timing rules on Push-T — 2026-11-16 | HTML Notes</title>
+  <meta name="description" content="A one-day study of when a robot model should run inference. Two hypotheses on lost observations and inference timing rules were tested on Push-T and rejected; the measured results and limits are recorded.">
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<main class="note-page note-page-wide">
+<nav class="note-nav" aria-label="Site"><a href="../index.html">HTML Notes</a></nav>
+<article class="note-article control-note">
+<header>
+  <p class="eyebrow">Robot control · inference timing · negative result</p>
+  <h1>When to run inference: history, lost observations and timing rules on Push-T</h1>
+  <p class="note-dek">Two hypotheses were tested in simulation and rejected: lost observations did not change the best inference interval, and no inference timing rule gave higher success than a fixed interval at an equal number of inferences.</p>
+  <time datetime="2026-11-16">November 16, 2026</time>
+</header>
+<nav aria-label="Note contents"><ul>
+  <li><a href="#conclusion">Conclusion</a></li>
+  <li><a href="#question">Question and hypotheses</a></li>
+  <li><a href="#reading">What was read</a></li>
+  <li><a href="#setup">Experiment setup</a></li>
+  <li><a href="#results">Results</a></li>
+  <li><a href="#interpretation">Interpretation</a></li>
+  <li><a href="#limits">Checks and limits</a></li>
+</ul></nav>
+
+<section id="conclusion">
+<h2>Conclusion</h2>
+<p>All statements below hold for one task (Push-T in simulation), one trained model (history of 16 observations, position inputs only), and 500 trials per setting. A difference smaller than about 4 percentage points is within the 95% interval of a single setting.</p>
+<div class="table-wrap"><table class="compact-table"><thead><tr><th scope="col">No.</th><th scope="col">Statement</th><th scope="col">Status</th></tr></thead><tbody>
+<tr><td>1</td><td>With no lost observations, success is highest when 1 to 4 actions of each action sequence are applied before the next inference (82.2–84.6%), and falls to 64.0% when all 15 are applied.</td><td>Measured</td></tr>
+<tr><td>2</td><td><strong>Hypothesis H1:</strong> when observations are lost, the best number of applied actions per inference becomes larger. </td><td><strong>Rejected.</strong> In all 14 loss settings the best number stayed between 1 and 4.</td></tr>
+<tr><td>3</td><td><strong>Hypothesis H2:</strong> an inference timing rule gives higher success than a fixed inference interval at an equal number of inferences per trial.</td><td><strong>Rejected</strong> for three families of rules: by share of arrived observations, by arrival of the newest observation, and by task state. No setting was higher than the fixed interval beyond the 95% intervals.</td></tr>
+<tr><td>4</td><td>Losing 25–75% of the older observations in the history, with the newest observation present, lowered success by at most about 3 points at 1 to 4 applied actions. Losing the same share of all observations, the newest included, lowered it by up to 18 points.</td><td>Measured</td></tr>
+<tr><td>5</td><td>With lost observations replaced by the previous arrived observation, running inference in the control cycle in which an observation arrives after missing ones gave lower success than running it one or two control cycles later (35.4%, 51.4%, 64.6% at 75% loss).</td><td>Measured; cause not tested directly</td></tr>
+<tr><td>6</td><td>Applying 4 actions per inference gave the same success as applying 1, with one quarter of the inferences (67 against 269 per trial).</td><td>Measured</td></tr>
+</tbody></table></div>
+<p><strong>Decision:</strong> the study of inference timing rules is stopped in this form on this task. The statements are not shown for tasks with unexpected changes between inferences, for image inputs, or for other ways of representing a missing observation.</p>
+</section>
+
+<section id="question">
+<h2>Question and hypotheses</h2>
+<p>A model that uses action chunking returns an action sequence at each inference. The robot applies the first <em>L</em> actions, then inference runs again on the newest observation and history. The question was: <strong>at which control cycles should inference run?</strong></p>
+<p>The starting argument came from published work: applying many actions per inference compensates for a short history, and a model with a long history does best when inference runs every 1 or 2 control cycles. If so, a model whose history has missing observations might behave like a model with a short history. Two hypotheses followed.</p>
+<ul>
+  <li><strong>H1.</strong> When observations are lost before they reach the model, the best <em>L</em> becomes larger.</li>
+  <li><strong>H2.</strong> A rule that chooses the control cycles for inference from the arrived observations, with a maximum interval, gives higher success than a fixed interval at an equal number of inferences.</li>
+</ul>
+</section>
+
+<section id="reading">
+<h2>What was read</h2>
+<div class="table-wrap"><table class="compact-table"><thead><tr><th scope="col">Work</th><th scope="col">Date</th><th scope="col">Point used here</th></tr></thead><tbody>
+<tr><td><a href="https://arxiv.org/abs/2408.17355">Bidirectional Decoding</a></td><td>Aug 2024</td><td>Formal trade-off between the number of applied actions and the use of new observations (its Proposition 1): more applied actions help when the demonstrations depend on the past and the model's history is short; fewer help when the surroundings change randomly.</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2506.07339">Real-Time Chunking</a></td><td>Jun 2025</td><td>Makes a new action sequence agree with the one being applied when inference takes longer than a control cycle.</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2602.21445">VLA Knows Its Limits (AutoHorizon)</a></td><td>Feb 2026</td><td>Success first rises and then falls as more actions are applied per inference; chooses the number from values inside the model.</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2608.15938">Revisiting Open-Loop Execution in Robotics</a></td><td>Aug 2026</td><td>With a history of 8 to 20 observations, applying 1 or 2 actions per inference becomes best. Inference delay was set aside; missing observations were not tested. Training code and demonstrations are public; trained models are not.</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2608.00569">CloudEdgeVLA</a></td><td>Aug 2026</td><td>A model trained with delayed observations keeps 64–78% success at delays up to 40 control cycles; no history.</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2603.04639">RoboMME</a></td><td>Mar 2026</td><td>Public models with a history of 32 images sampled evenly over the whole trial. This history does not hold the most recent control cycles densely, so it was not used.</td></tr>
+</tbody></table></div>
+<p>No published work was found that relates the timing of inference to how completely the history was delivered. Seven papers were read in full and about twenty more were checked by abstract.</p>
+</section>
+
+<section id="setup">
+<h2>Experiment setup</h2>
+<div class="table-wrap"><table class="compact-table"><thead><tr><th scope="col">Item</th><th scope="col">Executed setup</th></tr></thead><tbody>
+<tr><td>Task</td><td>Push-T in the ManiSkill simulator, the version published with <em>Revisiting Open-Loop Execution</em>. A robot arm holds a pusher and must move a T-shaped block onto a fixed outline. Success: the block covers at least 90% of the outline within 400 simulator steps at 20 Hz.</td></tr>
+<tr><td>Demonstrations</td><td>The public set recorded by a person with a gamepad: 274 demonstrations, 147,464 steps at 20 Hz (about 2 hours). Used at 10 Hz.</td></tr>
+<tr><td>Observation</td><td>Six numbers per control cycle: pusher x, y and rotation; block x, y and rotation. No images.</td></tr>
+<tr><td>Action</td><td>Two numbers: commanded change of the pusher position in x and y for one control cycle.</td></tr>
+<tr><td>Model</td><td>Diffusion model with a one-dimensional U-Net (channel widths 256, 512, 1,024), conditioned on the last <em>N</em> observations joined into one vector. Output: an action sequence with 15 future actions (1.5 s). Ten denoising steps at inference. About 63–64 million learned values.</td></tr>
+<tr><td>Trained models</td><td>Four, with <em>N</em> = 2, 4, 8 and 16, each trained separately for about 150,000 steps (82–85 minutes each, two per GPU). All tests below use <em>N</em> = 16 unless stated.</td></tr>
+<tr><td>Inference time</td><td>22.4–22.7 ms per inference (median of 200, one GPU of a workstation with RTX PRO 6000 GPUs). One control cycle is 100 ms.</td></tr>
+<tr><td>Trials</td><td>500 per setting, run together in one simulator batch; starting states set by trial number. Simulation time does not advance during inference.</td></tr>
+<tr><td>Lost observations</td><td>Each observation either arrives or is lost. A lost observation is replaced in the history by the previous arrived observation. Patterns: independent loss with probability 25%, 50%, 75%; loss in groups with mean length 4 control cycles at the same shares; and alternating blocks of 30 control cycles with no loss and with 75% loss.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="results">
+<h2>Results</h2>
+
+<h3>1. No loss: actions applied per inference</h3>
+<div class="table-wrap"><table class="compact-table"><caption>History of 16 observations; 500 trials per column.</caption><thead><tr><th scope="col">Actions applied per inference</th><th>1</th><th>2</th><th>3</th><th>4</th><th>6</th><th>8</th><th>10</th><th>12</th><th>15</th></tr></thead><tbody>
+<tr><td>Inference interval (s)</td><td>0.1</td><td>0.2</td><td>0.3</td><td>0.4</td><td>0.6</td><td>0.8</td><td>1.0</td><td>1.2</td><td>1.5</td></tr>
+<tr><td>Success (%)</td><td>82.2</td><td>84.6</td><td>83.0</td><td>82.2</td><td>80.4</td><td>74.8</td><td>72.2</td><td>70.0</td><td>64.0</td></tr>
+<tr><td>Inferences per trial</td><td>269</td><td>127</td><td>88</td><td>67</td><td>46</td><td>39</td><td>32</td><td>28</td><td>25</td></tr>
+</tbody></table></div>
+<p>For the model with a history of 2 observations only two settings were measured: 84.6% at 1 applied action and 90.2% at 8. This agrees in direction with the published result that a short history favours more applied actions, but two settings do not establish it.</p>
+
+<h3>2. Lost observations with a fixed inference interval (test of H1)</h3>
+<div class="table-wrap"><table class="compact-table"><caption>Success (%). Any observation can be lost, the newest included.</caption><thead><tr><th scope="col">Loss</th><th>1 applied</th><th>2</th><th>4</th><th>8</th><th>15</th></tr></thead><tbody>
+<tr><td>None</td><td>82.2</td><td>84.6</td><td>82.2</td><td>74.8</td><td>64.0</td></tr>
+<tr><td>25% independent</td><td>80.4</td><td>82.8</td><td>80.0</td><td>74.8</td><td>66.0</td></tr>
+<tr><td>50% independent</td><td>77.6</td><td>81.4</td><td>76.4</td><td>71.8</td><td>65.6</td></tr>
+<tr><td>75% independent</td><td>68.0</td><td>70.0</td><td>68.4</td><td>62.6</td><td>54.0</td></tr>
+<tr><td>25% in groups</td><td>80.0</td><td>79.4</td><td>79.0</td><td>71.6</td><td>61.4</td></tr>
+<tr><td>50% in groups</td><td>72.8</td><td>74.8</td><td>71.8</td><td>66.0</td><td>57.2</td></tr>
+<tr><td>75% in groups</td><td>63.8</td><td>66.6</td><td>65.8</td><td>60.6</td><td>54.0</td></tr>
+<tr><td>Alternating blocks</td><td>79.2</td><td>81.2</td><td>79.8</td><td>76.6</td><td>63.4</td></tr>
+</tbody></table></div>
+<div class="table-wrap"><table class="compact-table"><caption>Success (%). Only older observations can be lost; the observation of the inference control cycle always arrives.</caption><thead><tr><th scope="col">Loss</th><th>1 applied</th><th>2</th><th>4</th><th>8</th><th>15</th></tr></thead><tbody>
+<tr><td>25% independent</td><td>83.0</td><td>81.4</td><td>82.6</td><td>74.6</td><td>67.0</td></tr>
+<tr><td>50% independent</td><td>81.2</td><td>82.8</td><td>79.6</td><td>79.4</td><td>68.0</td></tr>
+<tr><td>75% independent</td><td>81.0</td><td>81.4</td><td>79.0</td><td>66.6</td><td>55.6</td></tr>
+<tr><td>25% in groups</td><td>82.0</td><td>83.0</td><td>80.4</td><td>75.0</td><td>65.0</td></tr>
+<tr><td>50% in groups</td><td>81.4</td><td>83.0</td><td>79.4</td><td>74.8</td><td>62.2</td></tr>
+<tr><td>75% in groups</td><td>81.0</td><td>82.4</td><td>79.6</td><td>69.0</td><td>58.8</td></tr>
+<tr><td>Alternating blocks</td><td>81.6</td><td>82.4</td><td>83.4</td><td>78.8</td><td>66.6</td></tr>
+</tbody></table></div>
+<p>In every row the highest success is at 1 to 4 applied actions. H1 is rejected.</p>
+
+<h3>3. Inference timing rules under loss (test of H2)</h3>
+<p><strong>Rule A, share of arrived observations:</strong> run inference when the share of arrived observations (since the last inference, or among the 16 in the history) reaches a threshold, or when a maximum interval of 4, 8 or 15 control cycles is reached. Thresholds 0.5, 0.75, 1.0. At the time of writing 76 of 126 settings were complete.</p>
+<p><strong>Rule B, arrival of the newest observation:</strong> run inference only in a control cycle whose own observation arrived, with a minimum interval of 1, 2 or 4 control cycles, or when the maximum interval is reached. All 84 settings complete.</p>
+<div class="table-wrap"><table class="compact-table"><caption>Success (%) and inferences per trial. "Best" is the highest success among the completed settings of that rule.</caption><thead><tr><th scope="col">Loss</th><th scope="col">Fixed, best (2 applied; 1 for 25% in groups)</th><th scope="col">Rule A, best</th><th scope="col">Rule B, best</th><th scope="col">Rule B without minimum interval, maximum interval 15</th></tr></thead><tbody>
+<tr><td>25% independent</td><td>82.8 / 136</td><td>82.6 / 152</td><td>83.8 / 114</td><td>82.6 / 205</td></tr>
+<tr><td>50% independent</td><td>81.4 / 153</td><td>79.4 / 217</td><td>78.4 / 143</td><td>70.4 / 180</td></tr>
+<tr><td>75% independent</td><td>70.0 / 195</td><td>68.4 / 113</td><td>70.6 / 99</td><td>35.4 / 143</td></tr>
+<tr><td>25% in groups</td><td>80.0 / 296</td><td>79.2 / 268</td><td>78.0 / 75</td><td>72.0 / 261</td></tr>
+<tr><td>50% in groups</td><td>74.8 / 176</td><td>73.8 / 234</td><td>73.2 / 88</td><td>56.8 / 230</td></tr>
+<tr><td>75% in groups</td><td>66.6 / 201</td><td>67.8 / 115</td><td>68.4 / 104</td><td>41.2 / 141</td></tr>
+<tr><td>Alternating blocks</td><td>81.2 / 149</td><td>80.8 / 194</td><td>81.0 / 60</td><td>77.4 / 213</td></tr>
+</tbody></table></div>
+<p>No rule setting is higher than the fixed interval beyond the 95% intervals. Where Rule B equals the fixed interval at 75% loss, 74–91% of its inferences were started by the maximum interval, so it acted almost as a fixed interval of 4 control cycles. Applying 4 actions per inference at a fixed interval also reaches the same success with a similar number of inferences (for example 68.4% with 100 inferences at 75% independent loss).</p>
+
+<h3>4. Checks made because Rule B scored low</h3>
+<div class="table-wrap"><table class="compact-table"><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Meaning</th></tr></thead><tbody>
+<tr><td>No loss; rule code forced to run inference exactly every 2, 4, 8 control cycles</td><td>83.6, 81.6, 73.6%</td><td>Equals the fixed-interval results (84.6, 82.2, 74.8%). The rule code applies the action sequence correctly.</td></tr>
+<tr><td>No loss; inference at random control cycles, mean interval 2 and 4</td><td>82.2, 80.2%</td><td>Unequal intervals alone do not lower success.</td></tr>
+<tr><td>50% loss; inference at random control cycles, mean interval 2 (same loss and same mean interval as Rule B)</td><td>79.4% against 70.4% for Rule B</td><td>The control cycles chosen by Rule B are worse than random ones.</td></tr>
+<tr><td>Rule B with inference moved 0, 1, 2 control cycles after the arrival; 50% loss</td><td>70.4, 77.8, 80.0%</td><td rowspan="2">Inference in the control cycle of an arrival after missing observations is the least favourable choice.</td></tr>
+<tr><td>Same; 75% loss</td><td>35.4, 51.4, 64.6%</td></tr>
+</tbody></table></div>
+
+<h3>5. Inference timing rules from task state, no loss (second test of H2)</h3>
+<p>Three rules were computed from the current observation without running the model: the block has moved more than a threshold since the last inference; the pusher is within a threshold distance of the block; the pusher position differs from the position expected from the applied actions by more than a threshold. Each had a minimum interval of 2 or 4 and a maximum interval of 8 or 15 control cycles. 80 settings, compared with the fixed-interval results at the same number of inferences per trial.</p>
+<div class="table-wrap"><table class="compact-table"><thead><tr><th scope="col">Outcome against the fixed interval</th><th scope="col">Settings</th></tr></thead><tbody>
+<tr><td>Higher beyond the 95% intervals</td><td>0</td></tr>
+<tr><td>Not separable</td><td>74</td></tr>
+<tr><td>Lower beyond the 95% intervals</td><td>6</td></tr>
+</tbody></table></div>
+<p>The largest positive differences were +4.2, +3.4 and +3.0 points, all at 26 to 43 inferences per trial and all within the intervals. The rule "pusher near the block" with a maximum interval of 15 was lower by about 10 points. The pusher followed the applied actions closely: the median difference from the expected position was 2.4 mm after 4 control cycles and 6.3 mm after 15.</p>
+</section>
+
+<section id="interpretation">
+<h2>Interpretation</h2>
+<p>The following are explanations consistent with the measurements; they were not tested separately.</p>
+<ul>
+  <li><strong>Why H1 failed.</strong> When no new observation has arrived, an inference on the previous observation returns nearly the same action sequence, and the robot applies its first actions again. When an observation has arrived, the inference uses it. In both cases inference at a short fixed interval is at least as good as holding the earlier action sequence, whose later actions were computed from older observations.</li>
+  <li><strong>Why H2 failed without loss.</strong> In this task nothing changes between two inferences except through the robot's own actions. No control cycle carries more new information than another, so a rule has nothing to select.</li>
+  <li><strong>Result 4.</strong> The trained model depends little on the older part of its history for success on this task, and strongly on the age of the newest observation.</li>
+  <li><strong>Result 5.</strong> Replacing lost observations by the previous one gives a history that is constant and then changes in its last entry by the movement of several control cycles. A likely cause of the low success is that the model treats this as a fast movement.</li>
+</ul>
+</section>
+
+<section id="limits">
+<h2>Checks and limits</h2>
+<ul>
+  <li><strong>Test program.</strong> The results come from a test program written for this study that runs 500 trials in one simulator batch. On 64 trials with 2 applied actions, the authors' test program gave 55 successes and this one 51; 52 of the 64 trials had the same outcome. The two are consistent within the interval for 64 trials, not identical.</li>
+  <li><strong>Repeat variation.</strong> One setting run twice with the same starting states gave 398 and 402 successes of 500. The simulator on a GPU does not reproduce trials exactly.</li>
+  <li><strong>One model.</strong> The loss and timing-rule tests used only the model with a history of 16 observations and one saved state of it (the one with the lowest validation error, from late in training). The other three models were tested only at 1 applied action (81.6–88.2%).</li>
+  <li><strong>Training.</strong> Validation loss rose from about 0.03 to about 0.09 during training in all four models while training loss fell. Models were not trained with lost observations.</li>
+  <li><strong>History handling.</strong> The history enters the model as one joined vector. The published image models use a more elaborate design; results may differ.</li>
+  <li><strong>Missing-observation representation.</strong> Only replacement by the previous arrived observation was tested. Linear filling between arrived observations, and a mark for a missing observation with a model trained for it, were not tested.</li>
+  <li><strong>Task.</strong> No unexpected change of the block was applied during trials. A rule that runs inference after such a change was not tested.</li>
+  <li><strong>Delay.</strong> Inference time was not added to the simulation clock; only loss was modelled.</li>
+  <li><strong>Incomplete settings.</strong> Rule A: 76 of 126 settings at the time of writing; Rule B complete.</li>
+</ul>
+</section>
+</article>
+</main>
+</body>
+</html>

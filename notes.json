@@ -1,7 +1,20 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-11-09",
+  "updated": "2026-11-16",
   "notes": [
+    {
+      "title": "When to run inference: history, lost observations and timing rules on Push-T — 2026-11-16",
+      "date": "2026-11-16",
+      "path": "notes/inference-timing-history-lost-observations-push-t-2026-11-16.html",
+      "summary": "A one-day simulation study of when a robot model should run inference. Lost observations did not change the best inference interval, and no inference timing rule gave higher success than a fixed interval at an equal number of inferences; results, checks and limits.",
+      "tags": [
+        "robot-control",
+        "inference-timing",
+        "action-chunking",
+        "experiment",
+        "negative-result"
+      ]
+    },
     {
       "title": "Debugging 1 ms radio slot timing in a wireless robot loop — 2026-11-09",
       "date": "2026-11-09",
