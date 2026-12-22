@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A beginner’s history of mechanical proof, from Frege’s logic to Lean 4. Follow a deduction into Lean, step through a proof and apply it to a program.">
+<title>From Logic to Lean 4 · From a written argument to a checked proof</title>
+<style>
+:root{--ink:#162c37;--soft:#475e66;--paper:#fcfbf6;--sea:#00655e;--pale:#e7f2ec;--line:#ced9d5;--hot:#973b22;--sand:#f6e9dc;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;border-top:6px solid var(--sea);background:var(--paper);color:var(--ink);font:clamp(1.08rem,1rem + .26vw,1.25rem)/1.67 Georgia,"Times New Roman",serif}
+a{color:var(--sea);text-decoration-thickness:1px;text-underline-offset:.18em}
+a:hover{color:var(--hot)}
+:focus-visible{outline:3px solid #cd6628;outline-offset:4px}
+[id]{scroll-margin-top:1.2rem}
+.wrap{width:min(93%,65rem);margin:auto}
+article, .reading{width:min(100%,44rem);margin:auto}
+.mast{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.6rem;padding:1.05rem 0;border-bottom:1px solid var(--line)}
+.tag,.era,.mast,.chapter,.jump,.micro,button,summary,.ref,.figtop,figcaption,table,.route,.stage,.sources,footer{font-family:var(--sans)}
+.tag,.era,.chapter,.figtop,.mast{font-size:.75rem;font-weight:710;letter-spacing:.115em;text-transform:uppercase;color:var(--sea);line-height:1.45}
+.mast span:last-child{font-weight:500;color:var(--soft);letter-spacing:.05em}
+.hero{padding:clamp(2.6rem,6vw,5rem) 0 1.65rem}
+h1,h2,h3,h4,p,figure,blockquote,pre{margin:0}
+h1,h2,h3{font-weight:500;text-wrap:balance;line-height:1.12}
+h1{letter-spacing:-.06em;font-size:clamp(2.75rem,7vw,5.85rem)}
+h1 i{color:var(--sea);white-space:nowrap}
+.deck{color:var(--soft);font-size:clamp(1.27rem,2.35vw,1.78rem);max-width:47ch;line-height:1.38;margin-top:1.1rem}
+.jump{display:flex;flex-wrap:wrap;gap:.5rem 1.35rem;border-block:1px solid var(--line);padding:.85rem 0;font-size:.91rem;font-weight:600}
+.jump a{text-decoration:none}
+.jump a:hover{text-decoration:underline}
+section{margin:4rem 0 0;padding:3rem 0 0;border-top:1px solid var(--ink)}
+#foundations{margin-top:2.4rem;padding-top:0;border:0}
+h2{font-size:clamp(2rem,4.7vw,3rem);letter-spacing:-.038em;margin:.6rem 0 1.25rem}
+h3{font-size:clamp(1.45rem,3vw,1.88rem);letter-spacing:-.025em;margin:2.55rem 0 .85rem}
+h4{font-size:1.08em;line-height:1.4;margin:1.5em 0 .45em}
+p+p,ol+p,ul+p,dl+p{margin-top:1em}
+strong{font-weight:700}
+.chapter{color:var(--hot)}
+.chapter a{color:inherit;text-decoration:none}
+.secno{font:650 .68em/1.1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:0;text-decoration:none;white-space:nowrap}
+.secno:hover,.chapter a:hover{text-decoration:underline}
+.lead{font-size:1.12em;line-height:1.55}
+.era{display:block;color:var(--hot);margin:0 0 .4rem}
+.entry{border-left:1px solid var(--line);padding:.1rem 0 1.5rem 1.6rem;position:relative}
+.entry:before{content:"";position:absolute;width:.58rem;height:.58rem;background:var(--paper);border:2px solid var(--sea);border-radius:100%;left:-.44rem;top:.35rem}
+.entry h3{margin:0 0 .65rem;font-size:clamp(1.36rem,2.85vw,1.78rem)}
+.entry p+p{margin-top:.72rem}
+.chronicle{margin:2.25rem 0 1rem .48rem}
+code,pre,.formula{font-family:var(--mono);font-size:.86em;line-height:1.56;font-variant-ligatures:none}
+p code,li code,td code,dd code,summary code{background:#eaf0ec;padding:.09em .23em;border-radius:.23rem;color:#124d4a;overflow-wrap:anywhere}
+pre{background:#142f3b;padding:1.2rem 1.35rem;overflow:auto;color:#f7faf5;border-radius:5px;margin:1.1rem 0;tab-size:2}
+pre code{font-size:1em}
+.kw{color:#94e7cf}.name{color:#ffd6a2}
+.ref{font-size:.68em;font-weight:650;vertical-align:super;line-height:0;margin-left:.15em;white-space:nowrap;text-decoration:none}
+aside,blockquote{padding:1.2rem 1.4rem;margin:1.7rem 0;background:var(--pale);border-left:3px solid var(--sea)}
+aside .tag,blockquote .tag{display:block;margin-bottom:.45rem}
+aside.warm{background:var(--sand);border-color:var(--hot)}
+aside.warm .tag{color:var(--hot)}
+aside.reader-question{background:#f2effb;border-color:#7354a4}
+.reader-question .tag{color:#593a89}
+.reader-question p code{background:#e8e2f6;color:#412b64}
+.reader-question .answer{margin-top:.85rem;padding-top:.85rem;border-top:1px solid #d4c9e9}
+figure{border:1px solid var(--line);background:#fffefa;border-radius:.45rem;padding:clamp(.9rem,3.5vw,1.65rem);margin:1.65rem 0}
+figcaption,.micro{font-size:.9rem;line-height:1.58;color:var(--soft)}
+figcaption{margin-top:.85rem}
+.figtop{margin-bottom:.85rem}
+button,.download{font:600 .92rem/1.35 var(--sans);background:var(--paper);border:1px solid #74918c;border-radius:.32rem;color:var(--sea);padding:.64rem .91rem;cursor:pointer;display:inline-block;text-decoration:none}
+button:hover,.download:hover{background:var(--pale);color:var(--sea)}
+button[aria-pressed=true],.download{color:white;background:var(--sea);border-color:var(--sea)}
+button:disabled{cursor:default;opacity:.48}
+[hidden]{display:none!important}
+.controls{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.96rem;line-height:1.4;text-align:left}
+caption{font:600 .91rem/1.4 var(--sans);text-align:left;margin:.7rem 0}
+th,td{padding:.65rem .4rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.84rem;color:var(--soft)}
+td:last-child{color:var(--sea);font-weight:650}
+tr.bad{background:var(--sand)}
+tr.bad td:last-child{color:var(--hot)}
+.result{margin-top:1rem;line-height:1.54}
+.formula{display:block;padding:.8rem 1rem;margin:1.15rem 0;background:#eef1eb;border-radius:.2rem;overflow-wrap:anywhere}
+dl{margin:1.2rem 0}
+dt{font:bold 1rem/1.5 var(--sans);margin-bottom:.25rem;color:var(--sea)}
+dd{margin:0 0 1rem}
+ol,ul{padding-left:1.4rem}
+li{padding-left:.21rem}
+li+li{margin-top:.64rem}
+li::marker{color:var(--hot)}
+details{margin:1.4rem 0;padding:1rem 1.2rem;border:1px solid var(--line);border-radius:.36rem}
+summary{color:var(--sea);font-size:1rem;font-weight:650;cursor:pointer}
+details[open] summary{margin-bottom:.8rem}
+.route{display:flex;align-items:center;justify-content:space-evenly;flex-wrap:wrap;gap:.35rem;margin:1.3rem 0;color:var(--sea);font-size:1rem;font-weight:650}
+.route span{padding:.26rem .52rem;background:var(--pale);border-radius:.18rem}
+.stage{font-size:.91rem;color:var(--soft)}
+#goalText{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88em}
+.stages{font-size:.97em}
+.stages li.current{border-left:3px solid var(--sea);background:var(--pale);padding:.55rem .7rem}
+.sources{font-size:.95rem;line-height:1.55}
+.sources h2{font-family:Georgia,serif}
+.sources li{padding:.8rem .45rem;border-top:1px solid var(--line);margin:0;overflow-wrap:anywhere}
+.sources li:target{background:var(--pale)}
+.sources li>a:first-of-type{display:block;font-weight:650}
+.sources small{font-size:.85rem;color:var(--soft)}
+.back{font-size:.85rem;padding-left:.4rem}
+footer{margin:3rem 0 0;padding:1.5rem 0 3.2rem;border-top:1px solid var(--line);display:flex;gap:1rem;justify-content:space-between;align-items:baseline;color:var(--soft);font-size:.86rem}
+@media(max-width:620px){
+.wrap{width:90%}.entry{padding-left:1rem}.mast{font-size:.65rem}.jump{gap:.5rem 1rem;font-size:.86rem}
+section{margin-top:3rem;padding-top:2.4rem}pre{font-size:.77rem;padding:.95rem .8rem}aside,blockquote{padding:1rem}table,th{font-size:.8rem}td,th{padding:.52rem .13rem}button{font-size:.86rem;padding:.65rem .7rem}.route{font-size:.9rem}li{padding-left:0}.sources{font-size:.9rem}
+}
+@media print{
+body{background:white;color:#000;font-size:11pt;border:none}.wrap,article,.reading{width:100%;max-width:none}
+.hero,section{padding:1rem 0;margin-top:1rem}h1{font-size:36pt}h2{font-size:23pt}h3{font-size:16pt}h1,h2,h3,summary,.era,.chapter{break-after:avoid}
+.jump,.controls,button,.download,.back,.liveonly,footer{display:none!important}
+pre,.formula,aside,figure,blockquote{break-inside:avoid;white-space:pre-wrap;overflow:visible;overflow-wrap:anywhere}
+pre,pre span{color:black!important;background:#fff}pre{border:1px solid #aaa;padding:.75rem}
+a{color:#111}.sources li{break-inside:avoid}.sources li>a:first-of-type:after{content:" (" attr(href) ")";font-weight:400;font-size:8pt}
+details>*{display:block!important}.entry{padding-bottom:1rem}.stages li.current{border:0;padding:0;background:white}
+}
+#history .lead{margin-top:1.4rem}
+#lean-language{margin-top:2.7rem;border-top:1px solid var(--line);padding-top:2.4rem}
+#intro-tactic .figtop code{text-transform:none;letter-spacing:0;font-size:1em}
+#proof-vocabulary td:last-child{color:var(--ink);font-weight:400}
+.number{font-family:var(--sans);font-weight:700;font-variant-numeric:tabular-nums;color:var(--sea)}
+.milestone{font:600 .83rem/1.45 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--hot);display:block;margin:2.25rem 0 .45rem}
+.milestone+h3{margin-top:0}
+.hist-note{margin:1.3rem 0 1.7rem}
+.hist-note summary{line-height:1.44}
+.factline{font-family:var(--sans);font-size:.96rem;color:var(--soft);margin:1.15rem 0}
+.chain{list-style:none;padding:0;margin:0}
+.chain li{margin:0;display:grid;grid-template-columns:6.7rem minmax(0,1fr);align-items:baseline;gap:1rem;padding:.55rem 0}
+.chain li+li{border-top:1px solid var(--line)}
+.chain li:last-child{color:var(--sea)}
+.chain span{font:600 .91rem/1.4 var(--sans)}
+.chart{margin-top:1rem;border-top:1px solid var(--line);padding-top:1rem}
+.chart li{display:grid;grid-template-columns:6.5rem 1fr 3.4rem;align-items:center;column-gap:.75rem;font:550 .9rem/1.4 var(--sans);padding:0}
+.chart .track{background:#e8edea;border-radius:2px;display:block}
+.chart .track span{background:#64888a;display:block;border-radius:2px;height:.72rem}
+.chart li:last-child .track span{background:var(--sea)}
+.chart li:last-child{font-weight:740;color:var(--sea)}
+.chart .value{text-align:right;font-variant-numeric:tabular-nums}
+.chart{padding-left:0;list-style:none}
+@media(max-width:510px){.chain li{grid-template-columns:1fr;gap:.28rem}.chart li{grid-template-columns:5rem 1fr 2.6rem;gap:.5rem;font-size:.83rem}}
+@media print{.chart .track span{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+/* Short reading aids appear only where a term is introduced. */
+.sound-options{display:flex;align-items:baseline;gap:.5rem 1rem;flex-wrap:wrap;margin:1.3rem 0 0;font:400 .86rem/1.5 var(--sans);color:var(--soft)}
+.sound-options .guide-note{flex:1 1 28rem}.sound-options label{display:inline-flex;align-items:center;gap:.43rem;font-weight:650;color:var(--sea);cursor:pointer}
+.sound-options input{cursor:pointer;accent-color:var(--sea);width:1.05rem;height:1.05rem;margin:0}
+#publication-note{margin-top:.8rem;overflow-wrap:anywhere}
+body .say{font:400 .82em/1.4 var(--sans);letter-spacing:0;text-transform:none;color:#52646a}
+body .title-say{display:inline-block;vertical-align:middle;font-size:1rem;margin-left:.68rem;white-space:nowrap}
+body h3 .say{font-size:.95rem}
+#proof-vocabulary .say{display:block;font-size:.83rem}
+body:has(#pronunciation:not(:checked)) .say,body:has(#pronunciation:not(:checked)) .guide-note{display:none}
+@supports not selector(body:has(*)){.sound-options label{display:none}}
+@media(max-width:620px){body .title-say{font-size:.94rem;margin-left:.45rem}body .say{overflow-wrap:anywhere}}
+@media print{.sound-options{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+<header>
+<div class="mast"><span>Mathematical reasoning</span><span>A reader’s guide &nbsp; / &nbsp; For beginners</span></div>
+<div class="hero">
+<h1>From Logic to <i>Lean 4</i><span class="say title-say" data-word="Lean 4"> (LEEN four)</span></h1>
+<p class="deck">A mathematician can write “it follows” and leave a step to the reader. A proof assistant needs a reason it can check. The story of Lean begins with that missing step.</p>
+</div>
+<nav class="jump" aria-label="Contents"><a href="#foundations">00.1&nbsp; Foundations</a><a href="#lean-language">00.2&nbsp; Reading Lean</a><a href="#history">01&nbsp; Origins</a><a href="#machines">02&nbsp; Early provers</a><a href="#lean">03&nbsp; Lean’s design</a><a href="#proof">04&nbsp; Proof terms</a><a href="#start">05&nbsp; Try a program</a><a href="#induction">06&nbsp; Induction</a><a href="#discovery">07&nbsp; Discovery</a><a href="#application">08&nbsp; Application</a><a href="#sources">09&nbsp; Sources</a></nav>
+<div class="sound-options">
+<label><input type="checkbox" id="pronunciation" checked>Show pronunciations</label>
+<span class="guide-note">US English · Capitals mark stressed syllables.</span>
+</div>
+<p class="micro liveonly" id="publication-note" hidden>
+<strong>Online copy</strong> · <a href="https://zhouyou-gu.github.io/html-notes/notes/from-logic-to-lean-4-2026-12-22.html" rel="noreferrer">https://zhouyou-gu.github.io/html-notes/notes/from-logic-to-lean-4-2026-12-22.html</a><br>
+Edit this local copy first. After each revision, follow the HTML Notes privacy and publishing rules, run the site checks, and publish the same HTML at this address with its layout intact.
+</p>
+</header>
+<article aria-label="From Logic to Lean 4">
+<section id="foundations">
+<div class="chapter"><a href="#foundations" aria-label="Section 00">00</a> &nbsp; / &nbsp; Foundations</div>
+<h2 id="sec-00-1"><a class="secno" href="#sec-00-1" aria-label="Section 00.1">00.1</a>&nbsp;The language of mathematical reasoning</h2>
+<p class="lead">A <strong>proposition</strong><span class="say" data-word="proposition"> (prah‑puh‑ZISH‑uhn)</span> is a statement that can be true or false. When we propose it for proof, we call it a <strong>conjecture</strong><span class="say" data-word="conjecture"> (kuhn‑JEK‑chur)</span>. A <strong>proof</strong><span class="say" data-word="proof"> (PROOF)</span> establishes the claim through justified steps. Once proved, the same proposition is a <strong>theorem</strong><span class="say" data-word="theorem"> (THEE‑ruhm)</span> we can use in another argument.</p>
+<h3 id="sec-00-1-1"><a class="secno" href="#sec-00-1-1" aria-label="Section 00.1.1">00.1.1</a>&nbsp;From one calculation to a conjecture</h3>
+<p>The <strong>expression</strong><span class="say" data-word="expression"> (ik‑SPRESH‑uhn)</span> 6 + 8 names a number. Writing 6 + 8 = 14 makes a claim about that number. This claim is true. The claim 6 + 8 = 15 is false. Both are propositions.</p>
+<p>A <strong>definition</strong><span class="say" data-word="definition"> (def‑ih‑NISH‑uhn)</span> fixes the meaning of a term. A whole number is <em>even</em><span class="say" data-word="even"> (EE‑vuhn)</span> if it is twice some whole number. Since 6 = 2 × 3, 8 = 2 × 4 and 14 = 2 × 7, we can describe our calculation in words. We added two even numbers and obtained another even number.</p>
+<p>To turn that observation into a conjecture, replace 6 and 8 with <strong>variables</strong><span class="say" data-word="variables"> (VAIR‑ee‑uh‑buhlz)</span> <i>x</i> and <i>y</i>. These names let us talk about any pair of whole numbers. We then state the condition the pair must satisfy and the result we expect.</p>
+<blockquote><span class="tag">Conjecture</span>For every pair of whole numbers <i>x</i> and <i>y</i>, if <i>x</i> and <i>y</i> are even, then <i>x + y</i> is even.</blockquote>
+<p>The words “if … then …” form an <strong>implication</strong><span class="say" data-word="implication"> (im‑pluh‑KAY‑shuhn)</span>, written <i>A → B</i>. The “if” part, <i>A</i>, is the <strong>hypothesis</strong><span class="say" data-word="hypothesis"> (high‑PAH‑thuh‑sis)</span>. The “then” part, <i>B</i>, is the <strong>conclusion</strong><span class="say" data-word="conclusion"> (kuhn‑KLOO‑zhuhn)</span>. Our conjecture says that this implication holds for every pair.</p>
+<p>A <strong>counterexample</strong><span class="say" data-word="counterexample"> (kown‑ter‑ig‑ZAM‑puhl)</span> would disprove the conjecture by satisfying the hypothesis and violating the conclusion. Consider 6 + 7 = 13. The sum is odd, but the pair fails the hypothesis because 7 is odd. A counterexample would require <em>two even numbers</em> with an odd sum.</p>
+<h3 id="hypotheses"><a class="secno" href="#hypotheses" aria-label="Section 00.1.2">00.1.2</a>&nbsp;Reading the conjecture as a proof plan</h3>
+<p>The <strong>goal</strong><span class="say" data-word="goal"> (GOHL)</span> is the statement we are trying to prove. We start with the entire conjecture. Each phrase tells us a little more about the objects we can use, the facts we can assume and the result we must establish.</p>
+<figure id="claim-and-proof">
+<table>
+<caption>The three parts of the conjecture</caption>
+<thead><tr><th scope="col">In the conjecture</th><th scope="col">In the proof</th></tr></thead>
+<tbody>
+<tr><td><strong>For every</strong> pair <i>x</i>, <i>y</i></td><td>Take an arbitrary<span class="say" data-word="arbitrary"> (AR‑buh‑trair‑ee)</span> pair of whole numbers. The variables let us reason without relying on particular values.</td></tr>
+<tr><td><strong>If</strong> <i>x</i> and <i>y</i> are even</td><td>Take the two conditions in the hypothesis as <strong>assumptions</strong><span class="say" data-word="assumptions"> (uh‑SUMP‑shuhnz)</span>. We may use them for the rest of this argument.</td></tr>
+<tr><td><strong>Then</strong> <i>x + y</i> is even</td><td>The conclusion becomes our <strong>current goal</strong>. We must establish it using the assumptions.</td></tr>
+</tbody>
+</table>
+<figcaption>“Hypothesis” names the condition in the statement. “Assumption” describes our use of that condition during the proof. Likewise, “conclusion” names the result promised by the statement, and “goal” names the result we still have to prove.</figcaption>
+</figure>
+<p>The variables and the facts available about them form our <strong>context</strong><span class="say" data-word="context"> (KAHN‑tekst)</span>. The definition of evenness now does two jobs. Applied to the assumptions, it tells us the information we have. Applied to the goal, it tells us the evidence<span class="say" data-word="evidence"> (EV‑ih‑duhns)</span> we need.</p>
+<figure>
+<div class="figtop">Proof</div>
+<ol class="chain">
+<li><span>Given</span><div>Since <i>x</i> and <i>y</i> are even, we can write <i>x = 2a</i> and <i>y = 2b</i> for some whole numbers <i>a</i> and <i>b</i>.</div></li>
+<li><span>Needed</span><div>To show that <i>x + y</i> is even, we need a whole number <i>c</i> such that <i>x + y = 2c</i>.</div></li>
+<li><span>Calculation</span><div>Substitute the two given equalities. We get <i>x + y = 2a + 2b = 2(a + b)</i>.</div></li>
+<li><span>Conclusion</span><div>Choose <i>c = a + b</i>. This is a whole number, and doubling it gives <i>x + y</i>. The sum is even.</div></li>
+</ol>
+<figcaption>The choice <i>c = a + b</i> is a <strong>witness</strong><span class="say" data-word="witness"> (WIT‑nuhs)</span> to the existence of the number we needed. In the original calculation, it gives 3 + 4 = 7, the half of 14.</figcaption>
+</figure>
+<p>We have proved the conclusion under the stated assumptions. That establishes the “if … then …” part. Since <i>x</i> and <i>y</i> were arbitrary, the argument covers “for every pair” as well. Our conjecture is now a theorem.</p>
+<details open>
+<summary>Definitions, axioms and assumptions</summary>
+<p>A definition fixes the meaning of a term. An <strong>axiom</strong><span class="say" data-word="axiom"> (AK‑see‑uhm)</span> is a statement accepted without proof as a starting point for a mathematical theory. An assumption can be local to one argument. Here we assumed that <i>x</i> and <i>y</i> were even only while proving the conclusion of the implication.</p>
+</details>
+<h3 id="sec-00-1-3"><a class="secno" href="#sec-00-1-3" aria-label="Section 00.1.3">00.1.3</a>&nbsp;A conclusion becomes a premise<span class="say" data-word="premise"> (PREM‑iss)</span></h3>
+<p>When we <strong>prove</strong> an implication, we may assume its hypothesis. When we <strong>use</strong> it, we must supply evidence for that hypothesis. The step from a rule and the facts it requires to a conclusion is an <strong>inference</strong><span class="say" data-word="inference"> (IN‑fur‑uhns)</span>. The statements used in that step are its <strong>premises</strong><span class="say" data-word="premises"> (PREM‑ih‑siz)</span>.</p>
+<p>Suppose <i>x</i>, <i>y</i> and <i>z</i> are even. Our new goal is to prove that <i>(x + y) + z</i> is even. To use the theorem on the pair <i>x + y</i> and <i>z</i>, we need evidence that both are even. We already have it for <i>z</i>. The missing premise, “<i>x + y</i> is even,” becomes a <strong>subgoal</strong><span class="say" data-word="subgoal"> (SUB‑gohl)</span>.</p>
+<ol>
+<li>Apply the theorem to <i>x</i> and <i>y</i>. Its conclusion, “<i>x + y</i> is even,” settles the subgoal.</li>
+<li>Use that conclusion as a premise alongside “<i>z</i> is even.” A second application proves that <i>(x + y) + z</i> is even.</li>
+</ol>
+<p>The same statement, “<i>x + y</i> is even,” served first as a subgoal, then as the conclusion of one step and finally as a premise of the next. We also have a name for the role our theorem played. A theorem used to help prove another result is often called a <strong>lemma</strong><span class="say" data-word="lemma"> (LEM‑uh)</span>.</p>
+<h2 id="lean-language"><a class="secno" href="#lean-language" aria-label="Section 00.2">00.2</a>&nbsp;The same argument in Lean 4</h2>
+<p class="lead">Lean is a language for writing programs and checking proofs. We can read our proof about even numbers almost sentence by sentence in Lean. Start with the definition, then state the claim, then give the proof.</p>
+<h3 id="sec-00-2-1"><a class="secno" href="#sec-00-2-1" aria-label="Section 00.2.1">00.2.1</a>&nbsp;Give the definition a name</h3>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="21"><code><span class="kw">def</span> <span class="name">EvenNumber</span> (n : Nat) : Prop :=
+  ∃ k : Nat, n = 2 * k</code></pre>
+<p>Read <code>n : Nat</code> as “<i>n</i> is a natural number.” The colon means “has type.” A <strong>type</strong><span class="say" data-word="type"> (TIEP)</span> describes the kind of value expected in a given place. Here <code>Nat</code><span class="say" data-word="Nat"> (NAT)</span> means the whole numbers 0, 1, 2 and so on.</p>
+<p>The keyword <code>def</code><span class="say" data-word="def"> (DEF)</span> names our definition <code>EvenNumber</code>. Its result has type <code>Prop</code><span class="say" data-word="Prop"> (PRAHP)</span>, the type of propositions. The symbol <code>:=</code> introduces the definition itself. The second line says “there exists a natural number <i>k</i> such that <i>n = 2k</i>.”</p>
+<aside class="reader-question" id="question-even-number" aria-labelledby="question-even-number-title">
+<span class="tag">Reader question &nbsp; · &nbsp; 01</span>
+<p id="question-even-number-title"><strong>Is <code>Prop</code> built into Lean? When I write <code>∃ k : Nat, n = 2 * k</code> in the definition of <code>EvenNumber</code>, do I have to prove that such a <i>k</i> exists?</strong></p>
+<p class="answer"><strong>Yes, <code>Prop</code> is built into Lean.</strong> It is the type of propositions. Read <code>EvenNumber : Nat → Prop</code> as “give it a natural number and it gives you a statement about that number.”</p>
+<p><strong>The definition needs no proof of evenness.</strong> The words “there exists” are part of the statement we are defining. Lean checks that the expression after <code>:=</code> forms a proposition for each <i>n</i>. For instance, <code>EvenNumber 7</code> is a valid proposition, although it is false.</p>
+<p><strong>A proof is needed to establish the statement.</strong> For example, <code>EvenNumber 6 : Prop</code> says that “six is even” is a proposition. In <code>sixEven : EvenNumber 6</code>, that same proposition now appears to the right of the colon. It tells us exactly what <code>sixEven</code> must prove. We supply <i>k</i> = 3 and check that 6 = 2 × 3.</p>
+</aside>
+<h3 id="sec-00-2-2"><a class="secno" href="#sec-00-2-2" aria-label="Section 00.2.2">00.2.2</a>&nbsp;Read the claim before the proof</h3>
+<p>The words <code>theorem sumEven</code> give the proposed result a name. The proposition after the colon is our claim. Read <code>∀</code> as “for every” and <code>→</code> as “implies.” In words, for every pair of natural numbers, if the first is even and the second is even, their sum is even.</p>
+<p>The proof begins at <code>by</code>. Each instruction that follows is called a <strong>tactic</strong><span class="say" data-word="tactic"> (TAK‑tik)</span>. Together they build the proof that Lean checks before we can reuse <code>sumEven</code> as a theorem.</p>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="22"><code><span class="kw">theorem</span> <span class="name">sumEven</span> :
+    ∀ x y : Nat, EvenNumber x → EvenNumber y →
+      EvenNumber (x + y) := <span class="kw">by</span>
+  <span class="kw">intro</span> x y
+  <span class="kw">intro</span> hx hy
+  <span class="kw">obtain</span> ⟨a, ha⟩ := hx
+  <span class="kw">obtain</span> ⟨b, hb⟩ := hy
+  <span class="kw">refine</span> ⟨a + b, ?_⟩
+  <span class="kw">rw</span> [ha, hb, Nat.mul_add]</code></pre>
+<aside class="reader-question" id="question-sum-even" aria-labelledby="question-sum-even-title">
+<span class="tag">Reader question &nbsp; · &nbsp; 02</span>
+<p id="question-sum-even-title"><strong>In <code>sumEven</code>, why does <code>EvenNumber x</code> imply <code>EvenNumber y</code>?</strong></p>
+<p class="answer"><strong>It doesn’t.</strong> Lean reads <code>A → B → C</code> as <code>A → (B → C)</code>. The conclusion of the first arrow is the entire statement in parentheses.</p>
+<p><code>EvenNumber x → (EvenNumber y → EvenNumber (x + y))</code></p>
+<p>Take <i>x</i> = 6. Once we know that six is even, the theorem gives us the rule “<strong>If <i>y</i> is even, then 6 + <i>y</i> is even.</strong>” We still need a separate proof that <i>y</i> is even. For <i>y</i> = 8, we can conclude that 14 is even. For <i>y</i> = 7, the second hypothesis fails.</p>
+<p>That is why <code>intro hx hy</code> introduces two hypotheses. We assume both when proving the theorem and supply both proofs when applying it.</p>
+</aside>
+<figure id="intro-tactic">
+<div class="figtop">Two meanings of <code>intro</code></div>
+<p><code>intro</code><span class="say" data-word="intro"> (IN‑troh)</span> is short for “introduce.” It moves an input specified by the goal into the context and gives it a name. The shape of the goal tells us the role of that input.</p>
+<ol class="chain">
+<li><span><code>intro x y</code></span><div>“Let <i>x</i> and <i>y</i> be arbitrary whole numbers.” The goal starts with “for every,” so we introduce two objects. We know their type and have no particular values in mind.</div></li>
+<li><span><code>intro hx hy</code></span><div>“Suppose <i>x</i> is even and <i>y</i> is even.” The goal now starts with an implication. We introduce names for the evidence we may use under each hypothesis.</div></li>
+</ol>
+<figcaption>We chose the names <code>hx</code> and <code>hy</code>. The letter <code>h</code> is a reminder that the name refers to a hypothesis.</figcaption>
+</figure>
+<p>At this point Lean displays the following <strong>proof state</strong><span class="say" data-word="proof state"> (proof STAYT)</span>. The lines above <code>⊢</code> are the context. The expression after it is the goal.</p>
+<pre tabindex="0" aria-label="Lean proof state after both introductions"><code>x y : Nat
+hx : EvenNumber x
+hy : EvenNumber y
+⊢ EvenNumber (x + y)</code></pre>
+<p>Compare <code>x</code> with <code>hx</code>. The first is a number. The second is evidence that the number is even. In <code>hx : EvenNumber x</code>, the proposition itself is the type of the evidence. The proof may now use <code>hx</code> because the theorem promises a result conditional on that hypothesis.</p>
+<h3 id="sec-00-2-3"><a class="secno" href="#sec-00-2-3" aria-label="Section 00.2.3">00.2.3</a>&nbsp;Finish the calculation</h3>
+<ol>
+<li><strong>Unpack the hypotheses<span class="say" data-word="hypotheses"> (high‑PAH‑thuh‑seez)</span>.</strong> <code>obtain ⟨a, ha⟩ := hx</code><span class="say" data-word="obtain"> (uhb‑TAYN)</span> gives us a number <i>a</i> and evidence <code>ha</code> that <i>x = 2a</i>. The next line gives us <i>b</i> and the equality <i>y = 2b</i>.</li>
+<li><strong>Give the witness.</strong> <code>refine ⟨a + b, ?_⟩</code><span class="say" data-word="refine"> (rih‑FYNE)</span> proposes <i>a + b</i> as half the sum. The placeholder <code>?_</code> leaves one subgoal, the equality <i>x + y = 2(a + b)</i>.</li>
+<li><strong>Use the equalities.</strong> <code>rw</code><span class="say" data-word="rw"> (ar DUH‑buhl‑yoo)</span> means “rewrite.” The first two names replace <i>x</i> and <i>y</i> by <i>2a</i> and <i>2b</i>. The last name, <code>Nat.mul_add</code>, distributes 2 over the sum on the right. Both sides now read <i>2a + 2b</i>.</li>
+</ol>
+<details>
+<summary>Apply the theorem twice to add three even numbers</summary>
+<p>Here is the second argument from above. Read the last two lines together.</p>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="23"><code><span class="kw">theorem</span> <span class="name">sumThreeEven</span> :
+    ∀ x y z : Nat, EvenNumber x → EvenNumber y →
+      EvenNumber z → EvenNumber ((x + y) + z) := <span class="kw">by</span>
+  <span class="kw">intro</span> x y z hx hy hz
+  <span class="kw">have</span> hxy := sumEven x y hx hy
+  <span class="kw">exact</span> sumEven (x + y) z hxy hz</code></pre>
+<p><code>have hxy</code> names the intermediate result that <i>x + y</i> is even. We prove it by giving <code>sumEven</code> the two numbers <code>x y</code> and their two proofs <code>hx hy</code>.</p>
+<p><code>exact</code><span class="say" data-word="exact"> (ig‑ZAKT)</span> supplies a proof of the current goal. This second use of <code>sumEven</code> takes the numbers <code>(x + y)</code> and <code>z</code>, together with <code>hxy</code> and <code>hz</code>. The conclusion of the first calculation has become a premise of the second.</p>
+</details>
+<details id="proof-vocabulary">
+<summary>More Lean commands in mathematical language</summary>
+<p>Read each command as a move in an argument. The effect depends on the current goal and the facts available.</p>
+<table>
+<caption>Using a fact or changing the goal</caption>
+<thead><tr><th scope="col">Lean</th><th scope="col">Mathematical reading</th></tr></thead>
+<tbody>
+<tr><td><code>intro h</code></td><td>For a goal <i>A → B</i>, suppose <i>A</i> holds and call its evidence <i>h</i>. Now prove <i>B</i>.</td></tr>
+<tr><td><code>assumption</code><span class="say" data-word="assumption"> (uh‑SUMP‑shuhn)</span></td><td>Find an existing hypothesis that already proves the goal. This command adds no new assumption.</td></tr>
+<tr><td><code>exact h</code></td><td>The evidence named <i>h</i> establishes the goal directly.</td></tr>
+<tr><td><code>apply h</code><span class="say" data-word="apply"> (uh‑PLY)</span></td><td>Use a rule backward. If <i>h</i> proves <i>A → B</i> and the goal is <i>B</i>, it suffices to prove <i>A</i>.</td></tr>
+<tr><td><code>have</code><span class="say" data-word="have"> (HAV)</span></td><td>Establish an intermediate fact and keep it for later steps.</td></tr>
+<tr><td><code>constructor</code><span class="say" data-word="constructor"> (kuhn‑STRUK‑ter)</span></td><td>For a goal “<i>A</i> and <i>B</i>,” prove each part separately.</td></tr>
+<tr><td><code>cases</code><span class="say" data-word="cases"> (KAY‑siz)</span></td><td>Separate the possibilities and prove the result in each case.</td></tr>
+<tr><td><code>induction</code><span class="say" data-word="induction"> (in‑DUK‑shuhn)</span></td><td>For natural numbers, prove the starting case and show that the result for any one number implies the result for the next.</td></tr>
+<tr><td><code>rfl</code><span class="say" data-word="rfl"> (ar ef el)</span></td><td>For an equality, check that the two sides agree by the rules of computation, then use the fact that a value equals itself.</td></tr>
+<tr><td><code>simp</code><span class="say" data-word="simp"> (SIMP)</span></td><td>Simplify using known rules and definitions. This can settle the goal or leave a simpler one.</td></tr>
+<tr><td><code>decide</code><span class="say" data-word="decide"> (dih‑SYDE)</span></td><td>Use an available decision procedure to compute a proof when the answer is positive.</td></tr>
+</tbody>
+</table>
+<p class="micro">See <a href="#ref-37">Tactics</a> for a tutorial and the <a href="#ref-38">Tactic Reference</a> for precise rules and further examples.</p>
+</details>
+<p>The mathematical argument and the Lean proof used the same facts. Lean also recorded the names of the facts used at each step. The idea that a reader could check every step of a deduction predates computers by decades.</p>
+</section>
+<section id="history">
+<div class="chapter"><a href="#history" aria-label="Section 01">01</a> &nbsp; / &nbsp; The origins of formal proof</div>
+<h2>A reason for every step</h2>
+<p class="lead">In 1879, Gottlob Frege published a way of writing mathematical arguments that made their logical steps visible. He wanted to trace the foundations of arithmetic. To do that, he needed to tell exactly where a conclusion came from.<a class="ref" id="cite-1-1" href="#ref-1" title="Frege’s Logic" aria-label="Source 1">[1]</a></p>
+<p>We have seen Lean 4 in use as a <strong>proof assistant</strong><span class="say" data-word="proof assistant"> (proof uh‑SIS‑tuhnt)</span>, a tool for writing and checking mathematical arguments. It is also a programming language. To understand the connection between those two roles, follow a single deduction from the page to the computer.</p>
+<p>In modern notation, one of Frege’s rules lets a reader justify the third line below by pointing to the first two. The letters <i>A</i> and <i>B</i> stand for statements.<a class="ref" id="cite-1-2" href="#ref-1" title="Frege’s Logic" aria-label="Source 1">[1]</a></p>
+<figure>
+<div class="figtop">One step of reasoning</div>
+<ol class="chain">
+<li><span>Rule &nbsp; A → B</span><div>If a whole number is even, its square is even.</div></li>
+<li><span>Fact &nbsp; A</span><div>Six is even.</div></li>
+<li><span>Conclusion &nbsp; B</span><div>Six squared is even.</div></li>
+</ol>
+<figcaption>We can check that the conclusion follows from the two premises before doing any arithmetic. Establishing the first premise is a separate mathematical task.</figcaption>
+</figure>
+<span class="milestone" id="types">1901–1908 &nbsp; · &nbsp; Russell and the theory of types</span>
+<h3 id="sec-01-1"><a class="secno" href="#sec-01-1" aria-label="Section 01.1">01.1</a>&nbsp;A meaningful statement can still be false</h3>
+<p>Take the phrase “___ is even.” Put six in the blank and the statement is true. Put seven there and it is false. Both numbers fit. Now try putting the property “is even” itself in the blank. The expression breaks down before we can judge its truth. The blank calls for a whole number. We call this requirement on the input its <strong>type</strong>.</p>
+<p>Bertrand Russell had a mathematical reason to take such distinctions seriously. He had found a contradiction that arose from allowing a collection to be tested for membership in itself. One part of his solution was to separate objects, properties of objects and properties of those properties into levels. A property that takes inputs from a lower level cannot take itself as an input.<a class="ref" id="cite-2-1" href="#ref-2" title="Russell’s Paradox" aria-label="Source 2">[2]</a></p>
+<details class="hist-note">
+<summary>Russell’s paradox in two steps</summary>
+<p>Suppose every condition defines a set. Let <i>R</i> be the set of all sets that do not contain themselves. Apply this membership test to <i>R</i> itself.</p>
+<ol><li>If <i>R</i> contains itself, it fails the test for membership in <i>R</i>.</li><li>If <i>R</i> excludes itself, it passes the test and belongs to <i>R</i>.</li></ol>
+<p>Either answer contradicts the definition. The hierarchy blocks the step that produces the contradiction. A collection and its possible members occupy different levels.</p>
+</details>
+<h3 id="lean-types"><a class="secno" href="#lean-types" aria-label="Section 01.2">01.2</a>&nbsp;Reading a type in Lean</h3>
+<p>Recall the blank in “___ is even.” Read <code>6 : Nat</code> as “six has type Nat.” The value is <code>6</code>. Its type is <code>Nat</code>. Both 6 and 7 fit the blank because both have the type required by <a href="#sec-00-2-1">our definition of <code>EvenNumber</code></a>.</p>
+<p>When we put 7 in the blank, Lean reports <code>EvenNumber 7 : Prop</code>. That tells us “seven is even” is a proposition. It is also false. To see the difference between a statement and evidence for it, compare the next three lines.</p>
+<figure>
+<div class="figtop">Read the colon as “has type”</div>
+<table>
+<thead><tr><th scope="col">Expression</th><th scope="col" aria-label="has type">:</th><th scope="col">Its type</th><th scope="col">Read aloud</th></tr></thead>
+<tbody>
+<tr><td><code>6</code></td><td>:</td><td><code>Nat</code></td><td>Six is a natural number.</td></tr>
+<tr><td><code>EvenNumber 6</code></td><td>:</td><td><code>Prop</code></td><td>“Six is even” is a statement.</td></tr>
+<tr><td><code>sixEven</code></td><td>:</td><td><code>EvenNumber 6</code></td><td><code>sixEven</code> is the name we give to a proof that six is even.</td></tr>
+</tbody>
+</table>
+<figcaption>Follow <code>EvenNumber 6</code> from the left of the colon in the second row to the right in the third. <strong>The statement itself becomes the type of its proofs.</strong></figcaption>
+</figure>
+<p>To construct the proof in the last row, we need to show that six is twice a natural number.</p>
+<span class="milestone">1920s–1930s &nbsp; · &nbsp; Constructive mathematics</span>
+<h3 id="sec-01-3"><a class="secno" href="#sec-01-3" aria-label="Section 01.3">01.3</a>&nbsp;Give the reader a method</h3>
+<p>To establish that six is even, give the reader a number they can check. Three works because 6 = 2 × 3. To establish that its square is even, we need another such number. Eighteen works because 36 = 2 × 18.</p>
+<p>The two answers are connected. Start with 3, square it and double the result. That gives 18. The same method works for any even integer. If the evidence is a number <i>k</i> satisfying <i>x = 2k</i>, the new evidence is <i>2k²</i>, since <i>x² = 2(2k²)</i>.</p>
+<p>This is the constructive<span class="say" data-word="constructive"> (kuhn‑STRUK‑tiv)</span> reading of an implication associated with Brouwer, Heyting and Kolmogorov. A proof of <i>A → B</i> supplies a method that turns evidence for <i>A</i> into evidence for <i>B</i>.<a class="ref" id="cite-3-1" href="#ref-3" title="The Development of Intuitionistic Logic" aria-label="Source 3">[3]</a></p>
+<span class="milestone">From the 1930s &nbsp; · &nbsp; Functions and deductions</span>
+<h3 id="sec-01-4"><a class="secno" href="#sec-01-4" aria-label="Section 01.4">01.4</a>&nbsp;A method with an input and an output</h3>
+<p>A programmer would recognize a function<span class="say" data-word="function"> (FUNK‑shuhn)</span> here. We used a type to describe the inputs that fit a blank. We can also give a type to the output. In the constructive argument, the input is evidence for the premise and the output is evidence for the conclusion.</p>
+<p>Several lines of work exposed the connection. Church gave a precise language for functions and their use. Gentzen studied rules for building deductions. Curry and, later, Curry and Feys connected types with formulas of logic. The resemblance is easiest to see in modern notation.<a class="ref" id="cite-4-1" href="#ref-4" title="Propositions as Types" aria-label="Source 4">[4]</a></p>
+<figure>
+<div class="figtop">Read each row from left to right</div>
+<table>
+<thead><tr><th scope="col">Role</th><th scope="col">Rule</th><th scope="col">Input</th><th scope="col">Result</th></tr></thead>
+<tbody><tr><th scope="row">Compute</th><td><code>f : X → Y</code></td><td><code>x : X</code></td><td><code>f x : Y</code></td></tr>
+<tr><th scope="row">Prove</th><td><code>h : A → B</code></td><td><code>a : A</code></td><td><code>h a : B</code></td></tr></tbody>
+</table>
+<figcaption>The colon means “has type.” The space in <code>f x</code> means “apply f to x.” Both rows follow the same rule for checking the input and determining the result.</figcaption>
+</figure>
+<p>For our example, <code>h</code> proves that if six is even, its square is even. The name <code>a</code> refers to the proof that six is even. A machine can check the step <code>h a</code> by comparing the evidence <code>h</code> requires with the evidence <code>a</code> provides.</p>
+<aside><span class="tag">The limit of automatic reasoning &nbsp; · &nbsp; 1936</span>
+<p>Church and Turing independently showed that no algorithm<span class="say" data-word="algorithm"> (AL‑guh‑rith‑uhm)</span> can always stop and correctly decide the validity of every formula of first-order logic. A checker has a more specific job. It receives a proposed argument and inspects its steps. A search program faces the harder task of finding those steps in the first place.<a class="ref" id="cite-5-1" href="#ref-5" title="Turing Machines" aria-label="Source 5">[5]</a></p></aside>
+</section>
+<section id="machines">
+<div class="chapter"><a href="#machines" aria-label="Section 02">02</a> &nbsp; / &nbsp; Before Lean</div>
+<h2>Finding a proof and checking it</h2>
+<p class="lead">Suppose a machine receives just the last line of our argument. Its task is to prove that six squared is even. It could calculate the square. It could also look for a theorem about squaring. Both approaches can succeed, but the second depends on finding the right fact in a library.</p>
+<span class="milestone">1956 &nbsp; · &nbsp; Logic Theory Machine</span>
+<h3 id="sec-02-1"><a class="secno" href="#sec-02-1" aria-label="Section 02.1">02.1</a>&nbsp;Search backward from the conclusion</h3>
+<p>Allen Newell, J. C. Shaw and Herbert Simon faced this choice on problems in logic. Generating every possible consequence of known facts would fill the search with irrelevant statements. Their Logic Theory Machine could start with a goal and work backward to the facts it needed.<a class="ref" id="cite-6-1" href="#ref-6" title="The Automation of Proof: A Historical and Sociological Exploration" aria-label="Source 6">[6]</a></p>
+<p>In our example the target is <i>B</i>. A rule ending in <i>B</i> looks promising. Once the program finds <i>A → B</i>, its next goal is <i>A</i>. It can stop as soon as it finds the proof <code>a</code>. The machine has searched backward, but the proof <code>h a</code> still runs forward.</p>
+<aside><span class="tag">An early result</span>
+<p>The Logic Theory Machine found proofs for <strong class="number">38 of 52</strong> theorems selected from <i>Principia Mathematica</i>. The other 14 were also theorems in the book. A search procedure can run out of ideas even on a statement known to be true.<a class="ref" id="cite-6-2" href="#ref-6" title="The Automation of Proof: A Historical and Sociological Exploration" aria-label="Source 6">[6]</a></p></aside>
+<details class="hist-note">
+<summary>1965 &nbsp; · &nbsp; Robinson’s resolution rule for automated search</summary>
+<p>Different logical forms invite different proof moves. J. Alan Robinson’s resolution method put formulas into lists of alternatives, called clauses, and searched for a contradiction after adding the negation of the goal. From “<i>A</i> or <i>B</i>” and “not <i>A</i> or <i>C</i>,” one can infer “<i>B</i> or <i>C</i>.” Either truth value of <i>A</i> forces one of those alternatives.</p>
+<p>With variables, the two occurrences may need to be matched first. <strong>Unification</strong><span class="say" data-word="Unification"> (yoo‑nuh‑fih‑KAY‑shuhn)</span> can discover that replacing <i>x</i> by 3 makes <i>P(x)</i> match <i>P(3)</i>. This lets a program find usable pairs of clauses and perform the inference mechanically.<a class="ref" id="cite-7-1" href="#ref-7" title="Automated Reasoning" aria-label="Source 7">[7]</a></p>
+</details>
+<span class="milestone">1967–1968 &nbsp; · &nbsp; Automath</span>
+<h3 id="sec-02-2"><a class="secno" href="#sec-02-2" aria-label="Section 02.2">02.2</a>&nbsp;Check a mathematical book one line at a time</h3>
+<p>Nicolaas de Bruijn’s Automath project started from a different request. A mathematician had already supplied a proof. A computer needed to check its many references to earlier definitions and theorems. Automath gave each declaration a precise form. To check a new line, the system could look up earlier names and check that their types fit together.<a class="ref" id="cite-8-1" href="#ref-8" title="N. G. de Bruijn’s Contribution to the Formalization of Mathematics" aria-label="Source 8">[8]</a></p>
+<p>Our expression <code>h a</code> illustrates the saving. Once the checker knows the types of <code>h</code> and <code>a</code>, it can approve this use of the rule without searching for the rule again.</p>
+<details class="hist-note">
+<summary>1969 &nbsp; · &nbsp; Hoare turns a program instruction into a proof obligation</summary>
+<p>Suppose we want the integer <i>x</i> to be at most 10 after executing <code>x ← x + 1</code>. C. A. R. Hoare’s assignment rule tells us to replace <i>x</i> in the desired result by the expression being assigned. The requirement before execution becomes <i>x + 1 ≤ 10</i>, or <i>x ≤ 9</i>. The text of an instruction has generated a mathematical obligation.<a class="ref" id="cite-9-1" href="#ref-9" title="An Axiomatic Basis for Computer Programming" aria-label="Source 9">[9]</a></p>
+<p>For a loop, this style of reasoning uses a property that each iteration preserves. Such a property can show that the result is correct if the loop terminates. A separate argument can establish termination.</p>
+</details>
+<span class="milestone">1969–1970s &nbsp; · &nbsp; The foundations of proof assistants</span>
+<h3 id="dependent-types"><a class="secno" href="#dependent-types" aria-label="Section 02.3">02.3</a>&nbsp;The result can mention the input</h3>
+<p>William Howard’s account of formulas as types circulated in 1969 and appeared in print in 1980. The connection we saw in the two rows above became known as the <strong>Curry–Howard correspondence</strong><span class="say" data-word="Curry–Howard correspondence"> (KUR‑ee HOW‑erd kor‑uh‑SPAHN‑duhns)</span>. A proposition plays the role of a type. A proof is an expression of that type.<a class="ref" id="cite-4-2" href="#ref-4" title="Propositions as Types" aria-label="Source 4">[4]</a></p>
+<p>Per Martin-Löf’s work in the early 1970s brought another idea into focus. A <strong>dependent type</strong><span class="say" data-word="dependent type"> (dih‑PEN‑duhnt type)</span> lets the required result mention the value supplied as input.<a class="ref" id="cite-10-1" href="#ref-10" title="Intuitionistic Type Theory" aria-label="Source 10">[10]</a></p>
+<p>Return to <a href="#types">the blank in “___ is even.”</a> Russell’s hierarchy explains why a property of numbers cannot fill its own blank. Lean’s dependent type theory also lets the number we put there determine the exact claim a proof must establish.</p>
+<figure>
+<div class="figtop">One rule for squaring even numbers</div>
+<table>
+<thead><tr><th scope="col">Input</th><th scope="col">Evidence the rule requires</th><th scope="col">Conclusion it proves</th></tr></thead>
+<tbody>
+<tr><th scope="row">6</th><td>6 is even, since 6 = 2 × 3</td><td>36 is even</td></tr>
+<tr><th scope="row">8</th><td>8 is even, since 8 = 2 × 4</td><td>64 is even</td></tr>
+</tbody>
+</table>
+<figcaption>Six and eight have the same type. The required proofs change with the number. Lean rejects the proof from the first row if we supply it directly in the second.</figcaption>
+</figure>
+<p>That dependence lets us write the theorem once for every even number. Each time we use it, Lean checks that the input, the evidence and the conclusion all refer to the same case.</p>
+<span class="milestone">1970s &nbsp; · &nbsp; Programs as a guide to proofs</span>
+<h3 id="sec-02-4"><a class="secno" href="#sec-02-4" aria-label="Section 02.4">02.4</a>&nbsp;Let the program suggest the next step</h3>
+<p>Robert Boyer and J Strother Moore began building a prover in 1971 that could calculate with symbols. A calculation sometimes stopped because an input was unknown. Their prover examined the recursive<span class="say" data-word="recursive"> (rih‑KUR‑siv)</span> calls in the program to suggest an induction. If the program solves a problem of size <i>n + 1</i> by calling itself at size <i>n</i>, try proving the next case using the result for <i>n</i>.<a class="ref" id="cite-11-1" href="#ref-11" title="The Boyer-Moore Theorem Prover (NQTHM)" aria-label="Source 11">[11]</a><a class="ref" id="cite-12-1" href="#ref-12" title="INDUCTION" aria-label="Source 12">[12]</a></p>
+<p>Here the program suggests a strategy for a claim someone has already chosen. We will use exactly this strategy in <a href="#induction">the proof by induction</a>.</p>
+<details class="hist-note">
+<summary>1970s &nbsp; · &nbsp; Edinburgh LCF lets people program their own proof tools</summary>
+<p>Proofs could take up a great deal of memory. Users also wanted to write their own reasoning procedures without giving each procedure permission to assert arbitrary facts. Edinburgh LCF introduced a protected type of theorem values in the programming language ML. Only a small set of trusted operations could create those values. A user program could combine the operations to perform a complicated argument.<a class="ref" id="cite-13-1" href="#ref-13" title="From LCF to Isabelle/HOL" aria-label="Source 13">[13]</a></p>
+<p>The system could then keep the result without retaining every step. Lean takes a different route to a closely related goal. It asks automation to construct a proof expression and checks that expression separately.</p>
+</details>
+<details class="hist-note">
+<summary>1981 &nbsp; · &nbsp; Model checking covers all reachable states</summary>
+<p>A protocol may have many possible runs, including runs of unbounded length. If the state space is finite, a verifier can sometimes cover them by following transitions and remembering states already visited. To check that an error is unreachable, start at the initial states and keep adding their successors until the set stops growing. An error found along the way comes with a path to it.</p>
+<p>Edmund Clarke and Allen Emerson, and independently Joseph Sifakis, developed model checking for properties of systems evolving over time. This reachability calculation illustrates the idea. Its practical limit is the rapid growth in the number of combined states.<a class="ref" id="cite-14-1" href="#ref-14" title="Model Checking: Algorithmic Verification and Debugging" aria-label="Source 14">[14]</a></p>
+</details>
+<details class="hist-note">
+<summary>1980s &nbsp; · &nbsp; HOL describes circuits and Coq gives data a proof rule</summary>
+<p>Hardware engineers needed to compare descriptions of circuits with their intended behavior. Mike Gordon’s work on HOL used higher-order logic to describe circuits. A signal can be represented by a function of time. A circuit specification can then state a relation between entire input and output signals. A theorem can quantify over those functions.<a class="ref" id="cite-15-1" href="#ref-15" title="From LCF to HOL: a short history" aria-label="Source 15">[15]</a></p>
+<p>In France, the project that became Coq grew around Thierry Coquand and Gérard Huet’s Calculus of Constructions. Representing familiar data indirectly was cumbersome. Work by Coquand and Christine Paulin on inductive definitions gave data their own basic building rules, called <strong>constructors</strong>. A natural number is zero or the successor of a natural number. To define a calculation, give the answer at zero and a way to build the next answer. To prove a property, give the proof at zero and a way to build the next proof.<a class="ref" id="cite-16-1" href="#ref-16" title="Early history of Coq" aria-label="Source 16">[16]</a><a class="ref" id="cite-17-1" href="#ref-17" title="Inductive Types" aria-label="Source 17">[17]</a></p>
+</details>
+<span class="milestone">1996 &nbsp; · &nbsp; The Robbins problem</span>
+<h3 id="sec-02-5"><a class="secno" href="#sec-02-5" aria-label="Section 02.5">02.5</a>&nbsp;A search can be much larger than its result</h3>
+<p>Mathematicians had spent decades trying to establish whether three equations sufficed to characterize Boolean<span class="say" data-word="Boolean"> (BOO‑lee‑uhn)</span> algebras. William McCune’s program EQP searched by replacing equal expressions inside other equations. It eventually proved a condition known to settle the problem.<a class="ref" id="cite-18-1" href="#ref-18" title="Solution of the Robbins Problem" aria-label="Source 18">[18]</a></p>
+<figure>
+<div class="figtop">Inside the successful EQP run</div>
+<p>In nearly eight days the program derived <strong class="number">49,548</strong> equations. After simplifying them, it kept <strong class="number">17,663</strong> for further reasoning. Simplification alone took <strong class="number">74%</strong> of the search time.</p>
+<figcaption>McCune’s report, §4. The count of retained equations measures the material available to continue searching. A reader checking the final argument needs only the steps on the path to the conclusion.<a class="ref" id="cite-18-2" href="#ref-18" title="Solution of the Robbins Problem" aria-label="Source 18">[18]</a></figcaption>
+</figure>
+<span class="milestone">2008–2010 &nbsp; · &nbsp; Combining proof tools</span>
+<h3 id="sec-02-6"><a class="secno" href="#sec-02-6" aria-label="Section 02.6">02.6</a>&nbsp;Different search methods find different proofs</h3>
+<p>By the 2000s, proof tools could draw on a variety of specialized search procedures. The Z3 solver, developed by Leonardo de Moura and Nikolaj Bjørner, can split a problem involving program branches and arithmetic. One part proposes combinations of conditions. Another detects that <i>x ≤ 9</i> and <i>x + 1 &gt; 10</i> cannot both hold for an integer. The search can discard every candidate containing that conflict. This is an example of <strong>satisfiability modulo theories</strong><span class="say" data-word="satisfiability modulo theories"> (sat‑is‑fy‑uh‑BIL‑uh‑tee MAH‑juh‑loh THEE‑reez)</span> (SMT).<a class="ref" id="cite-19-1" href="#ref-19" title="Z3: An Efficient SMT Solver" aria-label="Source 19">[19]</a><a class="ref" id="cite-20-1" href="#ref-20" title="Programming Z3" aria-label="Source 20">[20]</a></p>
+<p>In the Isabelle proof assistant, a tool called Sledgehammer combined several external provers. It selected relevant facts from a library, asked the provers for help and tried to reconstruct the result in Isabelle. The authors measured the benefit of using several search methods on the same collection of goals.<a class="ref" id="cite-21-1" href="#ref-21" title="Three Years of Experience with Sledgehammer, a Practical Link between Automatic and Interactive Theorem Provers" aria-label="Source 21">[21]</a></p>
+<figure>
+<div class="figtop">Sledgehammer &nbsp; · &nbsp; 2010 evaluation</div>
+<p>Share of goals solved with each prover alone and with all four available.</p>
+<ul class="chart">
+<li><span>SInE</span><span class="track" aria-hidden="true"><span style="width:40%"></span></span><span class="value">40%</span></li>
+<li><span>E</span><span class="track" aria-hidden="true"><span style="width:44%"></span></span><span class="value">44%</span></li>
+<li><span>SPASS</span><span class="track" aria-hidden="true"><span style="width:44%"></span></span><span class="value">44%</span></li>
+<li><span>Vampire</span><span class="track" aria-hidden="true"><span style="width:47%"></span></span><span class="value">47%</span></li>
+<li><span>All four</span><span class="track" aria-hidden="true"><span style="width:52%"></span></span><span class="value">52%</span></li>
+</ul>
+<p>Vampire solved the largest share on its own. The other provers found proofs it missed, raising the combined success rate by <strong>five percentage points</strong>.</p>
+<figcaption>Paulson and Blanchette, §3. Seven Isabelle developments, with a 120-second search limit and a further 30 seconds for reconstruction by Metis. The authors report that about one in ten proofs returned by the external provers failed reconstruction, usually because time ran out.<a class="ref" id="cite-21-2" href="#ref-21" title="Three Years of Experience with Sledgehammer, a Practical Link between Automatic and Interactive Theorem Provers" aria-label="Source 21">[21]</a></figcaption>
+</figure>
+<p>There was still an earlier decision to make. All these tools had been given a goal. In 2010, QuickSpec showed a way to propose goals. It built expressions from available functions and grouped expressions that gave the same outputs on tests. A pair in one group suggested a possible equation.<a class="ref" id="cite-22-1" href="#ref-22" title="QuickSpec: Guessing Formal Specifications using Testing" aria-label="Source 22">[22]</a></p>
+<blockquote><span class="tag">Three distinct jobs</span><strong>Conjecture generation</strong><span class="say" data-word="Conjecture generation"> (kuhn‑JEK‑chur jen‑uh‑RAY‑shuhn)</span> proposes a statement worth investigating. <strong>Proof search</strong><span class="say" data-word="Proof search"> (proof SURCH)</span> tries to construct an argument for the statement. <strong>Checking</strong> determines whether a supplied argument establishes it under the stated assumptions.</blockquote>
+</section>
+<section id="lean">
+<div class="chapter"><a href="#lean" aria-label="Section 03">03</a> &nbsp; / &nbsp; The design of Lean</div>
+<h2>A programmable search and a small checker</h2>
+<p class="lead">In 2013, after working on Z3, Leonardo de Moura started Lean at Microsoft Research. He wanted users to be able to guide a proof themselves and to automate the parts they understood well. Sebastian Ullrich, a co-designer of Lean 4, describes a second aim behind the name. Keep the part responsible for checking the answer small.<a class="ref" id="cite-23-1" href="#ref-23" title="How the Lean language brings math to coding and coding to math" aria-label="Source 23">[23]</a><a class="ref" id="cite-24-1" href="#ref-24" title="An Extensible Theorem Proving Frontend" aria-label="Source 24">[24]</a></p>
+<p>These aims fit together. A mathematician may have a better search strategy for a particular problem. Implementing that strategy should be easy. Trusting its result should require only a proof that the same checker can verify.</p>
+<figure>
+<div class="figtop">The short argument from the opening</div>
+<p><strong>Searching.</strong> A procedure trying to prove <i>B</i> finds the rule <code>h : A → B</code> and the evidence <code>a : A</code>. It puts them together.</p>
+<div class="route" aria-label="The search procedure proposes h applied to a, then the kernel checks it"><span>Search procedure</span> → <span>h a</span> → <span>Kernel</span></div>
+<p><strong>Checking.</strong> Lean’s checker is called the <em>kernel</em><span class="say" data-word="kernel"> (KUR‑nuhl)</span>. It looks up the type of <code>h</code>, checks that <code>a</code> has the required type <code>A</code> and confirms that the result has type <code>B</code>.</p>
+<figcaption>The expression <code>h a</code> is a <strong>proof term</strong><span class="say" data-word="proof term"> (PROOF turm)</span>. It records the successful reasoning. Earlier search attempts play no part in checking it.<a class="ref" id="cite-25-1" href="#ref-25" title="Propositions and Proofs" aria-label="Source 25">[25]</a><a class="ref" id="cite-26-1" href="#ref-26" title="Elaboration and Compilation" aria-label="Source 26">[26]</a></figcaption>
+</figure>
+<span class="milestone">2013–2015 &nbsp; · &nbsp; From the prototype to Lean 2</span>
+<h3 id="sec-03-1"><a class="secno" href="#sec-03-1" aria-label="Section 03.1">03.1</a>&nbsp;Let a reader write the important steps</h3>
+<p>De Moura and Grant Passmore had described the difficulty of choosing a fixed strategy for a solver. Sometimes it pays to simplify first. Sometimes splitting into cases does more good. In Lean a <strong>tactic</strong> is a command that helps construct a proof term. We can change the order of the commands and see the next goal after each one.<a class="ref" id="cite-27-1" href="#ref-27" title="The Strategy Challenge in SMT Solving" aria-label="Source 27">[27]</a><a class="ref" id="cite-24-2" href="#ref-24" title="An Extensible Theorem Proving Frontend" aria-label="Source 24">[24]</a></p>
+<p>There was also a writing problem. A checker needs details that are obvious to a reader. Suppose an identity function simply returns its input. When we give it the natural number six, we expect the same number back. Lean can infer the type argument from that input. The process of turning short written instructions into a fully specified expression is called <strong>elaboration</strong><span class="say" data-word="elaboration"> (ee‑lab‑uh‑RAY‑shuhn)</span>. Running the tactics in a proof is part of that process.<a class="ref" id="cite-28-1" href="#ref-28" title="The Lean Theorem Prover (System Description)" aria-label="Source 28">[28]</a><a class="ref" id="cite-26-2" href="#ref-26" title="Elaboration and Compilation" aria-label="Source 26">[26]</a></p>
+<details class="hist-note">
+<summary>Lean 2 and the connection between data and induction</summary>
+<p>The first public prototype included a tool for simplifying expressions. Lean 2 added general support for inductive types<span class="say" data-word="inductive types"> (in‑DUK‑tiv types)</span>. Such a type is defined by the basic ways to build its values, called constructors. The constructors determine the cases to consider when using a value. For a type with two possible values, supply one answer for each value. For natural numbers, supply a starting answer and a step.<a class="ref" id="cite-24-3" href="#ref-24" title="An Extensible Theorem Proving Frontend" aria-label="Source 24">[24]</a><a class="ref" id="cite-17-2" href="#ref-17" title="Inductive Types" aria-label="Source 17">[17]</a></p>
+<p>Lean’s type theory draws on Coq. One deliberate difference is the use of basic functions called <strong>recursors</strong><span class="say" data-word="recursors"> (rih‑KUR‑serz)</span> to express many definitions inside the kernel. A recursor packages the rules for using the constructors. Readers can write familiar branches and recursion. The kernel checks a translation into a smaller language.<a class="ref" id="cite-24-4" href="#ref-24" title="An Extensible Theorem Proving Frontend" aria-label="Source 24">[24]</a></p>
+</details>
+<span class="milestone">2017 &nbsp; · &nbsp; Lean 3 and Mathlib</span>
+<h3 id="sec-03-2"><a class="secno" href="#sec-03-2" aria-label="Section 03.2">03.2</a>&nbsp;Give people a language for writing tactics</h3>
+<p>Suppose a particular pattern keeps appearing in proofs. A user might want a command that recognizes the pattern and tries a theorem automatically. Lean 3 let users write these commands in Lean itself. A program that examines and builds expressions is called a <strong>metaprogram</strong><span class="say" data-word="metaprogram"> (MET‑uh‑proh‑gram)</span>. Its result still goes to the kernel for checking.<a class="ref" id="cite-29-1" href="#ref-29" title="A Metaprogramming Framework for Formal Verification" aria-label="Source 29">[29]</a></p>
+<p>Reusable tactics need reusable mathematics. If every group defines evenness differently, a theorem from one group can be hard to use in another. Mathlib grew into a shared library of definitions, theorems and proofs. This made earlier results available by name to both readers and search programs.<a class="ref" id="cite-30-1" href="#ref-30" title="The Lean Mathematical Library" aria-label="Source 30">[30]</a><a class="ref" id="cite-31-1" href="#ref-31" title="Building the Mathematical Library of the Future" aria-label="Source 31">[31]</a></p>
+<span class="milestone">2018–2023 &nbsp; · &nbsp; Lean 4</span>
+<h3 id="sec-03-3"><a class="secno" href="#sec-03-3" aria-label="Section 03.3">03.3</a>&nbsp;Extend the language from within</h3>
+<p>Lean 3 users could write tactics, yet changing the rules for reading notation or simplifying an expression could still require editing the C++ implementation. Ullrich’s 2018 talk records these requests. The Lean 4 team rewrote much of the system in Lean and gave libraries ways to extend it. Users could now introduce notation and specify the familiar expressions it stood for.<a class="ref" id="cite-32-1" href="#ref-32" title="Lean 4: Reimplementing Lean in Lean" aria-label="Source 32">[32]</a><a class="ref" id="cite-33-1" href="#ref-33" title="The Lean 4 Theorem Prover and Programming Language" aria-label="Source 33">[33]</a></p>
+<aside><span class="tag">The scale of the change</span>
+<p>Lean 4.0 was released on 8 September 2023. The language reference reports that roughly <strong class="number">90%</strong> of the code implementing Lean is itself written in Lean. The language had become practical enough to build its own proof tools.<a class="ref" id="cite-34-1" href="#ref-34" title="Introduction" aria-label="Source 34">[34]</a></p>
+<p>The community also had to move a mathematical library across versions. Its tracker records <strong class="number">3,112 files</strong> containing <strong class="number">1,053,081 lines</strong> ported to Lean 4. Those lines include definitions, proofs and supporting code. A single theorem can draw on years of earlier work.<a class="ref" id="cite-35-1" href="#ref-35" title="Mathlib porting status" aria-label="Source 35">[35]</a></p></aside>
+<details class="hist-note">
+<summary>Two improvements for large proofs and a 2024 extension</summary>
+<p>Lean 4 can compile a procedure through C into native machine code. It can also save work when looking up mathematical structures. Several theorems may need the same information about addition on the same type. A mechanism called a <strong>type class</strong><span class="say" data-word="type class"> (TYPE klas)</span> lets Lean find that information. Reusing answers to repeated requests avoids repeating the search.<a class="ref" id="cite-33-2" href="#ref-33" title="The Lean 4 Theorem Prover and Programming Language" aria-label="Source 33">[33]</a><a class="ref" id="cite-30-2" href="#ref-30" title="The Lean Mathematical Library" aria-label="Source 30">[30]</a></p>
+<p>The Lean 4.6 release notes document <code>simproc</code>, a way to register a small procedure for an expression pattern. When the simplifier sees that pattern, it can call the procedure to calculate a replacement. If the old and new expressions do not agree by computation alone, the procedure must supply a proof justifying the replacement. This is the kind of customization users had requested in 2018.<a class="ref" id="cite-36-1" href="#ref-36" title="Lean 4.6.0 release notes" aria-label="Source 36">[36]</a><a class="ref" id="cite-32-2" href="#ref-32" title="Lean 4: Reimplementing Lean in Lean" aria-label="Source 32">[32]</a></p>
+</details>
+<p>We now have everything needed to follow a proof through Lean. The reader writes a statement and a reason for it. Elaboration fills in details and runs any tactics. The kernel checks the completed expression. We can see all three stages in a proof only a few lines long.</p>
+</section>
+<section id="proof">
+<div class="chapter"><a href="#proof" aria-label="Section 04">04</a> &nbsp; / &nbsp; Proof terms in Lean</div>
+<h2>Two ways to write the same argument</h2>
+<p class="lead">Return to the deduction about six. We have a proof that squaring an even number gives an even number, and a proof that six is even. The step joining those two facts works for any pair of statements with the same logical form. We can prove that step once and name it.</p>
+<p>Here is the complete Lean code. Look at the last line first. It is the expression we have been following since the opening.</p>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="5"><code><span class="kw">theorem</span> <span class="name">useRuleDirect</span> {A B : Prop}
+    (h : A → B) (a : A) : B :=
+  h a</code></pre>
+<p>Read it from the outside in.</p>
+<dl>
+<dt><code>theorem useRuleDirect</code></dt><dd>Give the result a name so that a later proof can use it.</dd>
+<dt><code>{A B : Prop}</code></dt><dd>Let <code>A</code> and <code>B</code> stand for statements. Lean calls their type <code>Prop</code>. The braces allow Lean to infer the two statements from the supplied proofs.</dd>
+<dt><code>(h : A → B) (a : A)</code></dt><dd>Ask for two inputs, a proof that <code>A</code> implies <code>B</code> and a proof of <code>A</code>.</dd>
+<dt><code>: B := h a</code></dt><dd>Promise a proof of <code>B</code>. The symbol <code>:=</code> introduces the expression that fulfills the promise. Apply the first proof to the second.<a class="ref" id="cite-25-2" href="#ref-25" title="Propositions and Proofs" aria-label="Source 25">[25]</a></dd>
+</dl>
+<h3 id="reuse"><a class="secno" href="#reuse" aria-label="Section 04.1">04.1</a>&nbsp;The same proof, built backward</h3>
+<p>A person or a search program often starts with the desired conclusion. The word <code>by</code> tells Lean that we will give it tactics for constructing the proof. Each tactic below has just one job.</p>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="4"><code><span class="kw">theorem</span> <span class="name">useRule</span> {A B : Prop}
+    (h : A → B) (a : A) : B := <span class="kw">by</span>
+  <span class="kw">apply</span> h
+  <span class="kw">exact</span> a</code></pre>
+<ol>
+<li><strong>The target is B.</strong> Lean has <code>h : A → B</code> and <code>a : A</code> available.</li>
+<li><strong>Choose a rule.</strong> <code>apply h</code> matches the conclusion of <code>h</code> with the target. The partial expression is <code>h ?</code>. The question mark stands for a missing proof of <code>A</code>. Lean displays that need as a new goal.</li>
+<li><strong>Supply its input.</strong> <code>exact a</code> fills the hole. The expression is now <code>h a</code>.<a class="ref" id="cite-37-1" href="#ref-37" title="Tactics" aria-label="Source 37">[37]</a></li>
+</ol>
+<p>The two versions end with the same reasoning. In the first we supplied <code>h a</code> directly. In the second we gave Lean instructions for building it. An automated search can try many possible rules at the <code>apply</code> step. The kernel still checks the result in the same way.</p>
+
+<details>
+<summary>Inspect the expression Lean actually built</summary>
+<p>Lean can print a theorem together with its proof. Run the command below after the tactic proof.</p>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="19"><code>#print useRule</code></pre>
+<p>Lean 4.19.0 prints the following last line.</p>
+<div class="formula">fun {A B} h a =&gt; h a</div>
+<p>Read <code>fun</code> as “take these inputs.” Everything to the right of <code>=&gt;</code> is the result. The tactic commands <code>apply h</code> and <code>exact a</code> have produced exactly the proof term we expected.</p>
+</details>
+<details>
+<summary>Check the complete arithmetic example in Lean</summary>
+<p>Our short proof above assumes two premises. Here are their proofs using <a href="#sec-00-2-1">the definition of <code>EvenNumber</code> in Section 00.2.1</a>. The last line applies the general result to them.</p>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="20"><code><span class="kw">theorem</span> <span class="name">squareEven</span> (n : Nat) :
+    EvenNumber n → EvenNumber (n * n) := by
+  intro evidence
+  obtain ⟨k, hk⟩ := evidence
+  exact ⟨2 * (k * k), by rw [hk]; ac_rfl⟩
+
+<span class="kw">theorem</span> <span class="name">sixEven</span> : EvenNumber 6 :=
+  ⟨3, rfl⟩
+
+<span class="kw">theorem</span> <span class="name">thirtySixEven</span> : EvenNumber 36 :=
+  useRuleDirect (squareEven 6) sixEven</code></pre>
+<p>The theorem already names <code>n</code> in its first line. The goal begins with an implication, so <code>intro evidence</code> gives us a proof of the hypothesis that <code>n</code> is even. To establish that its square is even, we need a half and a proof that doubling it returns the square.</p>
+<p>In <code>squareEven</code>, the command <code>obtain</code> takes the pair apart. It gives us <code>k</code> and the fact <code>hk</code> that <i>n = 2k</i>. We return the new half <i>2k²</i>. The tactic <code>rw</code> substitutes the known value of <i>n</i>, and <code>ac_rfl</code> checks that the products agree after regrouping and reordering their factors.<a class="ref" id="cite-38-1" href="#ref-38" title="Tactic Reference" aria-label="Source 38">[38]</a></p>
+<p>For six, <code>⟨3, rfl⟩</code> supplies the half and a proof of the equality <i>6 = 2 × 3</i>. The last line uses <code>squareEven 6</code> as <code>h</code> and <code>sixEven</code> as <code>a</code>. Lean can compute that 6 × 6 is 36 while checking the result.</p>
+</details>
+<p>There is one more step in the arithmetic example. Our rule gives a result about 6 × 6, and we want a result about 36. Lean can see that they agree by computing the product. It can do the same thing with a function we write ourselves.</p>
+</section>
+<section id="start">
+<div class="chapter"><a href="#start" aria-label="Section 05">05</a> &nbsp; / &nbsp; A program and its proof</div>
+<h2>Two calls to the same function</h2>
+<p class="lead">Imagine a switch with two settings. Change the setting twice and the switch should return to its original state. We can write the operation as a function and use that very function in a theorem.</p>
+<p>Lean calls the type with two values <code>Bool</code><span class="say" data-word="Bool"> (BOOL)</span>. Its values are <code>false</code> and <code>true</code>. They can represent the two settings of a switch, or the two values of a bit.</p>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="0"><code><span class="kw">def</span> <span class="name">invertBit</span> : Bool → Bool
+  | false =&gt; true
+  | true  =&gt; false</code></pre>
+<p>The keyword <code>def</code> gives the function a name. Its type <code>Bool → Bool</code> means it takes one Boolean and returns one Boolean. Each line beginning with <code>|</code> gives the result for one possible input. Lean chooses the matching line, a technique called <strong>pattern matching</strong><span class="say" data-word="pattern matching"> (PAT‑ern MATCH‑ing)</span>.<a class="ref" id="cite-39-1" href="#ref-39" title="Functions and Definitions" aria-label="Source 39">[39]</a><a class="ref" id="cite-17-3" href="#ref-17" title="Inductive Types" aria-label="Source 17">[17]</a></p>
+<p>The command <code>#eval</code> asks Lean to run an expression. Read the inner call first. Starting with <code>false</code>, one call returns <code>true</code>. The next returns <code>false</code>.</p>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="1"><code>#eval invertBit (invertBit false)</code></pre>
+<p>Lean prints <code>false</code>. That result agrees with our expectation for the starting value we tried. A small change exposes the limit of this test.</p>
+<figure id="experiment">
+<div class="figtop">Try a one-line change</div>
+<p>Select the second option to make the function return <code>false</code> for both inputs. Watch the last column.</p>
+<div class="controls" id="variants" role="group" aria-label="Choose the first rule" hidden>
+<button type="button" data-out="true" aria-pressed="true">false =&gt; true</button>
+<button type="button" data-out="false" aria-pressed="false">false =&gt; false</button>
+</div>
+<div class="formula" id="rule">false ↦ true &nbsp; · &nbsp; true ↦ false</div>
+<table>
+<caption>Two calls to the same function</caption>
+<thead><tr><th scope="col">Input</th><th scope="col">After one</th><th scope="col">After two</th><th scope="col">Restored?</th></tr></thead>
+<tbody><tr id="bit0"><th scope="row">false</th><td>true</td><td>false</td><td>Yes</td></tr>
+<tr id="bit1"><th scope="row">true</th><td>false</td><td>true</td><td>Yes</td></tr></tbody>
+</table>
+<p class="result" aria-live="polite" id="verdict">Both rows return the original bit. Together they cover every value of Bool.</p>
+<noscript><p>The edited rule sends both inputs to false. After two calls, the input true therefore comes back as false.</p></noscript>
+<figcaption>This table runs a small JavaScript illustration in your browser. The Lean listings use the original function throughout. The examples were checked separately in Lean 4.19.0.</figcaption>
+</figure>
+
+<p>With the edited rule, the test on <code>false</code> still passes. The input <code>true</code> exposes the error. Both functions have type <code>Bool → Bool</code>. To distinguish their behavior we have to say more.</p>
+<blockquote><span class="tag">The claim to prove</span>For every bit <i>b</i>, applying <code>invertBit</code> twice returns <i>b</i>.</blockquote>
+<h3 id="sec-05-1"><a class="secno" href="#sec-05-1" aria-label="Section 05.1">05.1</a>&nbsp;A calculation inside a proof</h3>
+<p>Return to the original definition. The expression <code>invertBit (invertBit false) = false</code> asserts that two values are equal. As in the first proof, we can use the entire proposition as the type of its evidence.<a class="ref" id="cite-25-3" href="#ref-25" title="Propositions and Proofs" aria-label="Source 25">[25]</a></p>
+<p>We name the proof <code>onFalse</code>. Look closely at the difference between the equality we promise and the short expression we supply.</p>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="11"><code><span class="kw">theorem</span> <span class="name">onFalse</span> :
+    invertBit (invertBit false) = false :=
+  Eq.refl false</code></pre>
+<p>Look at the last line. <code>Eq.refl false</code> is evidence for the apparently trivial statement <code>false = false</code>. The rule is called <strong>reflexivity</strong><span class="say" data-word="reflexivity"> (rih‑flek‑SIV‑uh‑tee)</span>. Every value equals itself. The statement written above it looks longer, but the kernel can follow the two branches of the program while comparing the types.</p>
+<figure>
+<div class="figtop">The kernel can compare the two statements by computation</div>
+<div class="formula">invertBit (invertBit false) = false<br>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ↓ &nbsp; inner call<br>invertBit true = false<br>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ↓ &nbsp; outer call<br>false = false</div>
+<p>The last line is exactly the type of <code>Eq.refl false</code>. The proof therefore fits the statement written at the top.</p>
+<figcaption>This agreement under Lean’s own computation rules is <strong>definitional equality</strong><span class="say" data-word="definitional equality"> (def‑uh‑NISH‑uh‑nuhl ee‑KWAH‑luh‑tee)</span>. The calculation lets a proof of one expression serve as a proof of the other.<a class="ref" id="cite-17-4" href="#ref-17" title="Inductive Types" aria-label="Source 17">[17]</a><a class="ref" id="cite-25-4" href="#ref-25" title="Propositions and Proofs" aria-label="Source 25">[25]</a><a class="ref" id="cite-38-2" href="#ref-38" title="Tactic Reference" aria-label="Source 38">[38]</a></figcaption>
+</figure>
+<p>The computation explains why the short proof fits the longer statement. The <code>#eval</code> command can be deleted. The proof still checks, because the kernel can compare the expressions using the definition of <code>invertBit</code>.</p>
+<details>
+<summary>Read the four types directly in Lean</summary>
+<p>The command <code>#check</code> asks Lean for the type of an expression. Run these four lines after the first theorem.</p>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="12"><code>#check invertBit
+#check invertBit false
+#check invertBit (invertBit false) = false
+#check onFalse</code></pre>
+<dl>
+<dt>1 &nbsp; The program</dt><dd><code>invertBit</code> has type <code>Bool → Bool</code>. It takes a bit and returns a bit.</dd>
+<dt>2 &nbsp; A call</dt><dd><code>invertBit false</code> has type <code>Bool</code>. Its value is <code>true</code>.</dd>
+<dt>3 &nbsp; A statement about calls</dt><dd><code>invertBit (invertBit false) = false</code> has type <code>Prop</code>. It expresses a claim.</dd>
+<dt>4 &nbsp; Evidence</dt><dd><code>onFalse</code> has type <code>invertBit (invertBit false) = false</code>. Its type is the entire claim in the previous line.</dd>
+</dl>
+<p>In Lean, lowercase <code>true</code> is a piece of data. A proof of an equality is evidence for that particular equality. The distinction matters as soon as we start reusing a result.</p>
+</details>
+<h3 id="sec-05-2"><a class="secno" href="#sec-05-2" aria-label="Section 05.2">05.2</a>&nbsp;An unknown input stops the calculation</h3>
+<p>Now replace <code>false</code> by a name <code>b</code> for an arbitrary bit. The inner call has to select a branch, and the name alone gives it no way to do so. Trying the reflexivity tactic <code>rfl</code> immediately fails. The claim is true. This particular proof attempt has run out of information.</p>
+<p>The missing information is available in the definition of the input type. Every Boolean is either <code>false</code> or <code>true</code>. The tactic <code>cases b</code> asks Lean to build one proof from those two possibilities. Each dot introduces the proof of one case.<a class="ref" id="cite-17-5" href="#ref-17" title="Inductive Types" aria-label="Source 17">[17]</a><a class="ref" id="cite-37-2" href="#ref-37" title="Tactics" aria-label="Source 37">[37]</a></p>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="2"><code><span class="kw">theorem</span> <span class="name">invertTwice</span> (b : Bool) :
+    invertBit (invertBit b) = b := <span class="kw">by</span>
+  <span class="kw">cases</span> b
+  · <span class="kw">rfl</span>
+  · <span class="kw">rfl</span></code></pre>
+<p>The line <code>(b : Bool)</code> introduces an arbitrary input. The equality after the final colon is the statement about that input. The word <code>by</code> starts the instructions for constructing its proof.</p>
+<figure id="playproof">
+<div class="figtop">Follow the proof one command at a time</div>
+<div class="liveonly" id="stepper" hidden>
+<div role="group" aria-label="Choose a step of the proof" class="controls" id="steps">
+<button type="button" data-step="0" aria-pressed="true">Start</button>
+<button type="button" data-step="1" aria-pressed="false">1 · cases b</button>
+<button type="button" data-step="2" aria-pressed="false">2 · first rfl</button>
+<button type="button" data-step="3" aria-pressed="false">3 · second rfl</button>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<div id="stepLabel" class="stage"></div>
+<pre id="goalText"></pre>
+</div>
+</div>
+<p>The symbol <code>⊢</code> marks a goal, the proposition still to prove. Read the following steps from top to bottom.</p>
+<ol class="stages" id="stageList">
+<li><strong>Start.</strong> A single goal mentions an unknown bit. Neither branch can be selected yet.</li>
+<li><strong>Split.</strong> <code>cases b</code> creates two goals. Together they cover every value the input type allows.</li>
+<li><strong>Close the first goal.</strong> In the <code>false</code> case, the left side reduces to <code>false</code>. The first <code>rfl</code> supplies reflexivity.</li>
+<li><strong>Close the second goal.</strong> In the <code>true</code> case, the left side reduces to <code>true</code>. The second <code>rfl</code> completes the other branch.</li>
+</ol>
+<figcaption>A simplified replay of the proof. The browser displays the goals in advance of each step. Lean checked the full proof separately.</figcaption>
+</figure>
+<p>We have a finite argument for every bit. The two computations handle the two cases. <strong>The rule for using a Boolean is the reason those cases suffice.</strong> If a third value such as “unknown” were introduced in a new input type, that type would demand another case.</p>
+<details>
+<summary>See the proof as a single expression</summary>
+<p>A <strong>term</strong><span class="say" data-word="term"> (TURM)</span> is an expression with a type. A <strong>proof term</strong> is an expression whose type is the proposition it proves. Here is an equivalent proof written directly as a term.</p>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="9"><code><span class="kw">theorem</span> <span class="name">invertTwiceTerm</span> (b : Bool) :
+    invertBit (invertBit b) = b :=
+  Bool.rec (motive := <span class="kw">fun</span> x =&gt; invertBit (invertBit x) = x)
+    <span class="kw">rfl</span> <span class="kw">rfl</span> b</code></pre>
+<p>Read <code>Bool.rec</code> as “give the result for each kind of Boolean.” The expression after <code>motive :=</code> says that the result required at <code>x</code> is evidence that flipping <code>x</code> twice gives back <code>x</code>. Here <code>fun x =&gt;</code> means “take x and return the expression that follows.”</p>
+<p>The first <code>rfl</code> supplies evidence at <code>false</code>, the second at <code>true</code>. The final <code>b</code> selects the input we care about. The <em>type of the evidence</em> changes with that input. This is a dependent type in use.<a class="ref" id="cite-17-6" href="#ref-17" title="Inductive Types" aria-label="Source 17">[17]</a></p>
+</details>
+<h3 id="sec-05-3"><a class="secno" href="#sec-05-3" aria-label="Section 05.3">05.3</a>&nbsp;Lean can automate this entire proof</h3>
+<p>There is also a shorter route. The symbol <code>∀</code> means “for every.” Writing the quantifier inside the goal presents the whole finite statement to the tactic <code>decide</code>.</p>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="10"><code><span class="kw">theorem</span> <span class="name">invertByDecision</span> :
+    ∀ b : Bool, invertBit (invertBit b) = b := <span class="kw">by</span>
+  <span class="kw">decide</span></code></pre>
+<p>Lean has a decision procedure for equality of Booleans and can decide a statement about every Boolean by considering both values. The procedure computes whether the statement holds and provides evidence for its answer. Here <code>decide</code> builds a proof of the positive result. We supplied the statement. Lean supplied the proof.<a class="ref" id="cite-38-3" href="#ref-38" title="Tactic Reference" aria-label="Source 38">[38]</a></p>
+<aside class="warm"><span class="tag">Two very different failures</span>On the original program, starting with <code>rfl</code> gets stuck on the unknown input. Splitting into cases fixes the argument. On the edited program the <code>true</code> case becomes <code>false = true</code>. That input is a counterexample. The universal claim itself needs to change, or the program needs repair.</aside>
+
+<h3 id="reuse-result"><a class="secno" href="#reuse-result" aria-label="Section 05.4">05.4</a>&nbsp;Use the result by name</h3>
+<p>We can now supply any bit as an argument. The expression <code>invertTwice true</code> is a proof that two flips of <code>true</code> return <code>true</code>. We can also supply the output of another function, even before we know its value. That observation will let us prove a claim about infinitely many possible counts.</p>
+<details>
+<summary>Inspect the assumptions behind the result</summary>
+<p>Every proof is relative to the definitions and assumptions Lean has been given. An <strong>axiom</strong> is a statement accepted as a starting point. Run these commands to inspect the logical dependencies of both proofs of double inversion.</p>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="3"><code>#print axioms invertTwice</code></pre>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="13"><code>#print axioms invertByDecision</code></pre>
+<p>For both theorems Lean 4.19.0 reports no axioms. In a draft, the placeholder <code>sorry</code> can temporarily fill a missing proof. A theorem that relies on it will show a dependency on <code>sorryAx</code>. Inspect the theorem statement as well. Assumptions explicitly supplied as inputs can restrict the conclusion even if the axiom report is empty.<a class="ref" id="cite-40-1" href="#ref-40" title="Axioms" aria-label="Source 40">[40]</a></p>
+</details>
+</section>
+<section id="induction">
+<div class="chapter"><a href="#induction" aria-label="Section 06">06</a> &nbsp; / &nbsp; Beyond a finite table</div>
+<h2>One proof for any number of steps</h2>
+<p class="lead">Two changes restore the switch. So do four, six and eight. A table could keep growing forever. We need one argument that covers every finite number of pairs.</p>
+<p>The Boyer–Moore prover used the structure of recursive programs to suggest an induction. We can follow that idea here. Start by reading the two branches of the program.<a class="ref" id="cite-11-2" href="#ref-11" title="The Boyer-Moore Theorem Prover (NQTHM)" aria-label="Source 11">[11]</a></p>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="6"><code><span class="kw">def</span> <span class="name">repeatPair</span> : Nat → Bool → Bool
+  | 0, b     =&gt; b
+  | n + 1, b =&gt; invertBit (invertBit (repeatPair n b))</code></pre>
+<p><code>Nat</code> is the type of natural numbers, starting at zero. Read <code>Nat → Bool → Bool</code> from left to right. Give the function a count, then an input bit, and it returns a bit. The count is the number of <em>pairs</em>, so <code>repeatPair 2 b</code> applies four inversions.</p>
+<p>At zero it returns the input unchanged. At <code>n + 1</code> it first computes the result for <code>n</code> pairs and then flips that result twice. This is <strong>recursion</strong><span class="say" data-word="recursion"> (rih‑KUR‑zhuhn)</span>. Each call uses a smaller natural number, so it reaches zero.<a class="ref" id="cite-41-1" href="#ref-41" title="Induction and Recursion" aria-label="Source 41">[41]</a></p>
+<h3 id="sec-06-1"><a class="secno" href="#sec-06-1" aria-label="Section 06.1">06.1</a>&nbsp;Use the two branches as a proof plan</h3>
+<p>Let <i>P(n)</i> stand for the claim that <code>repeatPair n b = b</code> for the bit we are considering. The first branch settles <i>P(0)</i>. The second branch calls the same program on <i>n</i>. That suggests a precise intermediate goal. Prove <i>P(n + 1)</i> with <i>P(n)</i> available.</p>
+<figure>
+<div class="figtop">The step from n pairs to one more pair</div>
+<p>Start with the output for one more pair.</p>
+<div class="formula">repeatPair (n + 1) b</div>
+<p><strong>1.</strong> Open the second branch of the program.</p>
+<div class="formula">invertBit (invertBit (repeatPair n b))</div>
+<p><strong>2.</strong> Use <code>invertTwice</code> on the entire bit-valued expression <code>repeatPair n b</code>. The double inversion disappears, even though the intermediate bit is unknown.</p>
+<div class="formula">repeatPair n b</div>
+<p><strong>3.</strong> Use the assumption that <i>n</i> pairs return the input.</p>
+<div class="formula">b</div>
+<figcaption>The first step uses a definition. The second uses an earlier theorem. The third uses the induction hypothesis, the statement for the smaller input.</figcaption>
+</figure>
+<p>The argument has established a starting point and a method for taking one more step. Every natural number can be built from zero by finitely many such steps. That is the reason these two pieces prove the result for every natural number. The proof method is called <strong>induction</strong>.<a class="ref" id="cite-41-2" href="#ref-41" title="Induction and Recursion" aria-label="Source 41">[41]</a></p>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="7"><code><span class="kw">theorem</span> <span class="name">repeatPair_ok</span> (n : Nat) (b : Bool) :
+    repeatPair n b = b := <span class="kw">by</span>
+  <span class="kw">induction</span> n <span class="kw">with</span>
+  | zero =&gt; <span class="kw">rfl</span>
+  | succ n ih =&gt;
+    <span class="kw">rw</span> [repeatPair, invertTwice, ih]</code></pre>
+<p><code>induction n</code> introduces the zero and successor cases. In the second case <code>ih</code> names the induction hypothesis. The tactic <code>rw</code> means “rewrite using these equalities.” The three names in brackets carry out the three steps in the same order as the calculation above.<a class="ref" id="cite-38-4" href="#ref-38" title="Tactic Reference" aria-label="Source 38">[38]</a></p>
+<p>Notice the limit of plain computation here. The expression <code>repeatPair n b</code> is stuck on an unknown count. Yet we know it returns a bit. That is enough to use a theorem proved for <em>every</em> bit. We can therefore remove the outer pair before computing anything about the inner path.</p>
+<details><summary>Check the assumptions of the induction proof</summary>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="8"><code>#print axioms repeatPair_ok</code></pre>
+<p>Lean reports no axioms. Both the theorem for a single pair and the argument for all counts use the rules for the types themselves.</p></details>
+</section>
+<section id="discovery">
+<div class="chapter"><a href="#discovery" aria-label="Section 07">07</a> &nbsp; / &nbsp; From a program to a law</div>
+<h2>Finding a statement worth proving</h2>
+<p class="lead">So far we have supplied the statement every time. Even the one-word proof <code>decide</code> began with an exact claim. Suppose we know only the definition of <code>invertBit</code> and would like to find an equation it satisfies.</p>
+<h3 id="sec-07-1"><a class="secno" href="#sec-07-1" aria-label="Section 07.1">07.1</a>&nbsp;Look for agreement between expressions</h3>
+<p>Start with an input <code>b</code> and one operation, <code>invertBit</code>. Form every expression with at most two calls. For each expression, list its results on the same inputs. An automated search can group rows with identical outputs. This is a small illustration of the testing idea behind QuickSpec.<a class="ref" id="cite-22-2" href="#ref-22" title="QuickSpec: Guessing Formal Specifications using Testing" aria-label="Source 22">[22]</a></p>
+<figure id="candidates">
+<div class="figtop">A search with three expressions</div>
+<table>
+<caption>Outputs under the original definition</caption>
+<thead><tr><th scope="col">Expression</th><th scope="col">b = false</th><th scope="col">b = true</th></tr></thead>
+<tbody><tr><td><code>b</code></td><td>false</td><td>true</td></tr>
+<tr><td><code>invertBit b</code></td><td>true</td><td>false</td></tr>
+<tr><td><code>invertBit (invertBit b)</code></td><td>false</td><td>true</td></tr></tbody>
+</table>
+<p class="result">Rows one and three agree. Write the longer expression equal to the shorter one. That gives precisely the statement of <code>invertTwice</code>.</p>
+<figcaption>The search designer specified the operations, the size limit and the decision to look for equalities. The matching rows supplied the two sides of a particular equation.</figcaption>
+</figure>
+<p>Testing covers the entire input type here. For larger programs, tests usually cover only a sample. Agreement then suggests a conjecture. A failed test can refute it. A successful proof can establish it. A proof attempt that runs out of time leaves it open.</p>
+<h3 id="sec-07-2"><a class="secno" href="#sec-07-2" aria-label="Section 07.2">07.2</a>&nbsp;Use the structure of a definition twice</h3>
+<p>The function’s type tells us that we can feed its output back into its input. That suggests generating repeated calls. Their matching results suggest an equation. To prove the equation, the two possible inputs suggest a case split. The same definition has helped us choose both a claim and a strategy for proving it.</p>
+<p>There is still a choice of purpose. We asked for a short equation. A person interested in a system’s performance might care about the probability<span class="say" data-word="probability"> (prah‑buh‑BIL‑uh‑tee)</span> of a particular outcome. That leads to a different comparison.</p>
+</section>
+<section id="application">
+<div class="chapter"><a href="#application" aria-label="Section 08">08</a> &nbsp; / &nbsp; An application to communication</div>
+<h2>From equal events to equal probabilities</h2>
+<p class="lead">Imagine that a transmitter<span class="say" data-word="transmitter"> (tranz‑MIT‑er)</span> flips a bit before sending it and a receiver<span class="say" data-word="receiver"> (rih‑SEE‑ver)</span> flips it again. If the channel<span class="say" data-word="channel"> (CHAN‑uhl)</span> leaves the bit alone, the receiver gets the original bit back. We already have a proof of that fact. It is <code>invertTwice</code>.</p>
+<p>Now allow the channel to flip the bit in transit. We want the probability that the receiver gives the wrong answer. A useful first step is to describe exactly the circumstances that count as an error.</p>
+<details class="hist-note">
+<summary>An earlier use of formal verification<span class="say" data-word="formal verification"> (FOR‑muhl vair‑ih‑fih‑KAY‑shuhn)</span> in wireless communication</summary>
+<p>Two wireless stations collide and wait random amounts of time before trying again. Whether delivery is <em>possible</em> says little about timely delivery. In the early 2000s, a PRISM case study of IEEE 802.11 represented both stations and their random choices, added a clock and computed the minimum probability that both packets arrive correctly by a deadline, over the choices left open in the model.<a class="ref" id="cite-42-1" href="#ref-42" title="IEEE 802.11 Wireless LAN" aria-label="Source 42">[42]</a></p>
+<p>The model supplies the transitions. An analyst supplies the event and deadline. A calculation over the model then gives the performance result. These are three distinct decisions even in an automated analysis.</p>
+</details>
+<h3 id="sec-08-1"><a class="secno" href="#sec-08-1" aria-label="Section 08.1">08.1</a>&nbsp;Separate the channel action from its probability</h3>
+<p>The extra input <code>flip</code> records whether the channel changed the bit on this use. Each <code>let</code> gives a name to an intermediate result.</p>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="14"><code><span class="kw">def</span> <span class="name">receive</span> (b flip : Bool) : Bool :=
+  <span class="kw">let</span> sent := invertBit b
+  <span class="kw">let</span> seen := <span class="kw">if</span> flip <span class="kw">then</span> <span class="name">invertBit</span> sent <span class="kw">else</span> sent
+  invertBit seen</code></pre>
+<p>Read it as three successive actions. The transmitter inverts the input. The channel either flips the transmitted bit or passes it through. The receiver inverts its observation. For fixed values of <code>b</code> and <code>flip</code> the program is deterministic<span class="say" data-word="deterministic"> (dih‑tur‑mih‑NIS‑tik)</span>. We have yet to assign probabilities.</p>
+<figure>
+<div class="figtop">Look for a simpler description of the error</div>
+<table>
+<caption>All four combinations of message and channel action</caption>
+<thead><tr><th scope="col">Input</th><th scope="col">Flip?</th><th scope="col">Sent</th><th scope="col">Seen</th><th scope="col">Output</th><th scope="col">Error?</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>No</td><td>1</td><td>1</td><td>0</td><td>No</td></tr>
+<tr><td>0</td><td>Yes</td><td>1</td><td>0</td><td>1</td><td>Yes</td></tr>
+<tr><td>1</td><td>No</td><td>0</td><td>0</td><td>1</td><td>No</td></tr>
+<tr><td>1</td><td>Yes</td><td>0</td><td>1</td><td>0</td><td>Yes</td></tr>
+</tbody>
+</table>
+<figcaption>Here 0 means false and 1 means true. Compare the second and last columns. They agree even as the message changes.</figcaption>
+</figure>
+<p>Once we choose an error as the event of interest, a search can compare its column with the program’s other Boolean values. The match suggests a stronger statement than a numerical estimate. <strong>A receiver error occurs exactly when the channel flips the bit.</strong> The symbol <code>≠</code> means “differs from,” and <code>↔</code> means “if and only if.”</p>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="15"><code><span class="kw">theorem</span> <span class="name">errorExactly</span> :
+    ∀ b flip : Bool,
+      (receive b flip ≠ b) ↔ (flip = true) := <span class="kw">by</span>
+  <span class="kw">decide</span></code></pre>
+<p>Lean proves the equivalence<span class="say" data-word="equivalence"> (ih‑KWIV‑uh‑luhns)</span> by deciding the four cases. Now fix an input bit <i>b</i>. The channel assumption supplies the probability <i>p</i> of a flip for that input. The error event and the flip event contain precisely the same outcomes. Giving those outcomes probabilities therefore gives the same number on both sides.</p>
+<blockquote><span class="tag">A performance law for this model</span>For each fixed input bit, the probability of receiver error equals the probability of a channel flip. If the latter is <i>p</i> for both inputs, the error probability is <i>p</i> for any distribution of input bits.</blockquote>
+<p>For example, suppose a channel model assigns a 2% flip probability to each input. The result gives a 2% error probability under that assumption. A measurement would be needed to estimate the flip probability of an actual link.</p>
+<details>
+<summary>Follow the last step from equal events to equal probabilities in Lean</summary>
+<p>For a fixed message, an event is a rule assigning a proposition to each possible channel outcome. Its type is <code>Bool → Prop</code>. The function <code>prob</code> takes an event and returns a value of type <code>R</code>. For probabilities, think of real numbers. The argument works for any result type, since equal inputs to a function give equal outputs.</p>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="17"><code><span class="kw">theorem</span> <span class="name">sameProbability</span> {R : Type} (b : Bool)
+    (prob : (Bool → Prop) → R) :
+    prob (<span class="kw">fun</span> flip =&gt; receive b flip ≠ b) =
+    prob (<span class="kw">fun</span> flip =&gt; flip = true) := <span class="kw">by</span>
+  <span class="kw">apply</span> congrArg prob
+  <span class="kw">funext</span> flip
+  <span class="kw">exact</span> propext (errorExactly b flip)</code></pre>
+<ol>
+<li><code>apply congrArg prob</code> reduces equality of the two results to equality of the two events supplied to <code>prob</code>.</li>
+<li><code>funext flip</code> reduces equality of the event functions to equality of the two propositions at an arbitrary channel outcome.</li>
+<li><code>errorExactly b flip</code> supplies the equivalence already proved. <code>propext</code> turns that equivalence into equality of propositions.<a class="ref" id="cite-43-1" href="#ref-43" title="Axioms and Computation" aria-label="Source 43">[43]</a></li>
+</ol>
+<p>The proof applies to any function of events, including a chosen probability measure evaluated on events. No particular measure or numerical value of <i>p</i> is constructed here. The statement about averaging over messages follows separately by averaging the same number <i>p</i> over the two inputs.</p>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="16"><code>#print axioms errorExactly</code></pre>
+<pre tabindex="0" aria-label="Lean 4 code" data-lean="18"><code>#print axioms sameProbability</code></pre>
+<p>Lean reports no axioms for <code>errorExactly</code>. The second result uses <code>propext</code> and <code>Quot.sound</code>. The latter supports Lean’s proof of the rule for equality of functions. Neither report lists <code>sorryAx</code>.<a class="ref" id="cite-40-2" href="#ref-40" title="Axioms" aria-label="Source 40">[40]</a><a class="ref" id="cite-43-2" href="#ref-43" title="Axioms and Computation" aria-label="Source 43">[43]</a></p>
+</details>
+<h3 id="sec-08-2"><a class="secno" href="#sec-08-2" aria-label="Section 08.2">08.2</a>&nbsp;The scope of automation</h3>
+<p>In a larger system, a designer might ask for error probability, throughput or delay. That choice determines the event or quantity worth studying. The program can then guide the search. Branches suggest cases. Repetition suggests induction. Matching expressions suggest equalities. Earlier theorems provide steps for proving new ones.</p>
+<p>A discovery agent could propose statements, ask Lean to try proofs and revise its search in response to counterexamples or unfinished goals. Here we chose the error event ourselves. The tables illustrate a way to propose a simpler description, and Lean checked the supplied statements about those events.</p>
+<aside>
+<span class="tag">A final distinction for continuous channels</span>
+<p>With real-valued noise, a two-row table no longer covers the possible observations. A model can describe an event using a condition on the noise and assign its probability by an integral. The logic of proving two events equal still applies.</p>
+<p>Lean permits a mathematical definition to be marked <code>noncomputable</code><span class="say" data-word="noncomputable"> (non‑kuhm‑PYOO‑tuh‑buhl)</span> when the definition depends on operations without executable code. Such a definition can occur in a theorem even when Lean cannot run it to print a number. Lean also permits classical reasoning, so a proof that something exists need not supply an executable method for finding it.<a class="ref" id="cite-43-3" href="#ref-43" title="Axioms and Computation" aria-label="Source 43">[43]</a></p>
+</aside>
+<blockquote><span class="tag">The idea to take away</span>The step a mathematician might leave to the reader now has a precise form. In the first proof it was <code>h a</code>. In the last proof it was the substitution of one event for another after we established their equality. Lean lets us use definitions and earlier proofs to justify each step, then checks the resulting argument.</blockquote>
+<aside id="examples">
+<span class="tag">Try the proofs yourself</span>
+<p>The examples use the standard Lean environment. The file includes the working program and every proof in reading order. Lean 4.19.0 checked them together.</p>
+<p><a class="download" href="#examples" id="download" download="FromLogicToLean.lean" hidden>Save the Lean examples</a></p>
+<p>Open the file in a Lean editor and inspect the goals after <code>cases b</code> and <code>induction n</code>. With Lean installed, you can also run <code>lean FromLogicToLean.lean</code> in the download folder.</p>
+<p>In a copy, change <code>| false =&gt; true</code> to <code>| false =&gt; false</code>. The first evaluation still returns <code>false</code>. The proof for all bits fails at <code>true</code>. Restore the original rule and try replacing the entire <code>cases</code> proof with a single <code>rfl</code> to see the difference between a false statement and an incomplete argument.</p>
+<noscript><p>With scripting disabled, copy the code listings into one Lean file in reading order. Include the definition of <code>invertBit</code> only once.</p></noscript>
+</aside>
+</section>
+<section id="sources" class="sources">
+<div class="chapter"><a href="#sources" aria-label="Section 09">09</a> &nbsp; / &nbsp; Further reading</div>
+<h2>Sources and reading notes</h2>
+<p>Each numbered citation points to a source below. Follow a title to read the work, or use the return arrow to go back to its citation. For a first reading, try the <a href="#ref-25">Lean tutorial on propositions</a>, <a href="#ref-4">Wadler’s historical account</a> and <a href="#ref-23">de Moura’s account of founding Lean</a>. The historical measurements describe different tasks and cannot be compared as a time series.</p>
+<ol>
+<li id="ref-1"><small>Stanford Encyclopedia of Philosophy</small><a href="https://plato.stanford.edu/entries/frege-logic/">Frege’s Logic</a>§2 on the 1879 Begriffsschrift, its language and rules of inference. <a class="back" href="#cite-1-1" aria-label="Return to citation 1, occurrence 1">↩1</a> <a class="back" href="#cite-1-2" aria-label="Return to citation 1, occurrence 2">↩2</a></li>
+<li id="ref-2"><small>Stanford Encyclopedia of Philosophy</small><a href="https://plato.stanford.edu/entries/russell-paradox/">Russell’s Paradox</a>The contradiction and Russell’s response through a theory of types. <a class="back" href="#cite-2-1" aria-label="Return to citation 2, occurrence 1">↩</a></li>
+<li id="ref-3"><small>Stanford Encyclopedia of Philosophy</small><a href="https://plato.stanford.edu/entries/intuitionistic-logic-development/">The Development of Intuitionistic Logic</a>Brouwer, Heyting and Kolmogorov on constructions and proofs. <a class="back" href="#cite-3-1" aria-label="Return to citation 3, occurrence 1">↩</a></li>
+<li id="ref-4"><small>Philip Wadler · 2015</small><a href="https://homepages.inf.ed.ac.uk/wadler/papers/propositions-as-types/propositions-as-types.pdf#page=3">Propositions as Types</a>Communications of the ACM. A history of the correspondence and worked examples of application and implication. <a class="back" href="#cite-4-1" aria-label="Return to citation 4, occurrence 1">↩1</a> <a class="back" href="#cite-4-2" aria-label="Return to citation 4, occurrence 2">↩2</a></li>
+<li id="ref-5"><small>Stanford Encyclopedia of Philosophy</small><a href="https://plato.stanford.edu/entries/turing-machine/">Turing Machines</a>§2.4 on the decision problem for first-order logic and the independent results of Church and Turing. <a class="back" href="#cite-5-1" aria-label="Return to citation 5, occurrence 1">↩</a></li>
+<li id="ref-6"><small>Donald MacKenzie · 1995</small><a href="https://www.cs.cornell.edu/courses/cs4860/2012fa/MacKenzie-TheAutomationOfProof.pdf#page=5">The Automation of Proof: A Historical and Sociological Exploration</a>IEEE Annals of the History of Computing 17(3), pp. 11–12. Accounts for the 38 proofs out of 52 targets. <a class="back" href="#cite-6-1" aria-label="Return to citation 6, occurrence 1">↩1</a> <a class="back" href="#cite-6-2" aria-label="Return to citation 6, occurrence 2">↩2</a></li>
+<li id="ref-7"><small>Stanford Encyclopedia of Philosophy</small><a href="https://plato.stanford.edu/entries/reasoning-automated/">Automated Reasoning</a>Resolution, unification and the role of search in first-order logic. <a class="back" href="#cite-7-1" aria-label="Return to citation 7, occurrence 1">↩</a></li>
+<li id="ref-8"><small>Herman Geuvers and Rob Nederpelt</small><a href="https://www.cs.ru.nl/~herman/PUBS/DeBruijn2013.pdf#page=3">N. G. de Bruijn’s Contribution to the Formalization of Mathematics</a>De Bruijn’s project, the structure of a mathematical book and independent checking. <a class="back" href="#cite-8-1" aria-label="Return to citation 8, occurrence 1">↩</a></li>
+<li id="ref-9"><small>C. A. R. Hoare · 1969</small><a href="https://www.cs.toronto.edu/~chechik/courses06/csc2125/hoare_axiomatic.pdf#page=2">An Axiomatic Basis for Computer Programming</a>Communications of the ACM. Assignment and iteration rules. <a class="back" href="#cite-9-1" aria-label="Return to citation 9, occurrence 1">↩</a></li>
+<li id="ref-10"><small>Stanford Encyclopedia of Philosophy</small><a href="https://plato.stanford.edu/entries/type-theory-intuitionistic/">Intuitionistic Type Theory</a>Martin-Löf’s type theory, dependent function types and propositions as types. <a class="back" href="#cite-10-1" aria-label="Return to citation 10, occurrence 1">↩</a></li>
+<li id="ref-11"><small>J Strother Moore · University of Texas at Austin</small><a href="https://www.cs.utexas.edu/~moore/best-ideas/nqthm/">The Boyer-Moore Theorem Prover (NQTHM)</a>The start of the project in 1971 and the use of recursion in choosing induction. <a class="back" href="#cite-11-1" aria-label="Return to citation 11, occurrence 1">↩1</a> <a class="back" href="#cite-11-2" aria-label="Return to citation 11, occurrence 2">↩2</a></li>
+<li id="ref-12"><small>ACL2 documentation · University of Texas at Austin</small><a href="https://www.cs.utexas.edu/~moore/acl2/v2-7/INDUCTION.html">INDUCTION</a>A recursive function suggests an induction scheme for certain appearances of that function in a conjecture. <a class="back" href="#cite-12-1" aria-label="Return to citation 12, occurrence 1">↩</a></li>
+<li id="ref-13"><small>Lawrence C. Paulson, Tobias Nipkow and Makarius Wenzel · 2019</small><a href="https://api.repository.cam.ac.uk/server/api/core/bitstreams/78fd80ae-3190-4745-851b-fc4a13535e50/content#page=3">From LCF to Isabelle/HOL</a>Formal Aspects of Computing. Edinburgh LCF, ML and the abstract type of theorems. <a class="back" href="#cite-13-1" aria-label="Return to citation 13, occurrence 1">↩</a></li>
+<li id="ref-14"><small>Edmund M. Clarke, E. Allen Emerson and Joseph Sifakis · 2007 Turing Award lecture</small><a href="https://www-verimag.imag.fr/~sifakis/TuringAwardPaper-Apr14.pdf">Model Checking: Algorithmic Verification and Debugging</a>The two independent developments in 1981, temporal logic and state explosion. <a class="back" href="#cite-14-1" aria-label="Return to citation 14, occurrence 1">↩</a></li>
+<li id="ref-15"><small>Mike Gordon · University of Cambridge</small><a href="https://www.cl.cam.ac.uk/archive/mjcg/papers/HolHistory.html">From LCF to HOL: a short history</a>The design of a logic for hardware verification. <a class="back" href="#cite-15-1" aria-label="Return to citation 15, occurrence 1">↩</a></li>
+<li id="ref-16"><small>Coq development team · Reference Manual 8.20.1</small><a href="https://rocq-prover.org/doc/V8.20.1/refman/history.html">Early history of Coq</a>The original Calculus of Constructions and the addition of inductive definitions. <a class="back" href="#cite-16-1" aria-label="Return to citation 16, occurrence 1">↩</a></li>
+<li id="ref-17"><small>Theorem Proving in Lean 4</small><a href="https://lean-lang.org/theorem_proving_in_lean4/Inductive-Types/">Inductive Types</a>Constructors, case analysis and rules for using inductive types. <a class="back" href="#cite-17-1" aria-label="Return to citation 17, occurrence 1">↩1</a> <a class="back" href="#cite-17-2" aria-label="Return to citation 17, occurrence 2">↩2</a> <a class="back" href="#cite-17-3" aria-label="Return to citation 17, occurrence 3">↩3</a> <a class="back" href="#cite-17-4" aria-label="Return to citation 17, occurrence 4">↩4</a> <a class="back" href="#cite-17-5" aria-label="Return to citation 17, occurrence 5">↩5</a> <a class="back" href="#cite-17-6" aria-label="Return to citation 17, occurrence 6">↩6</a></li>
+<li id="ref-18"><small>William McCune · 1997</small><a href="https://ftp.mcs.anl.gov/pub/tech_reports/reports/P642.pdf#page=6">Solution of the Robbins Problem</a>Section 4, p. 6 of the linked report. McCune records the duration and the number of equations derived and retained in the successful run. <a class="back" href="#cite-18-1" aria-label="Return to citation 18, occurrence 1">↩1</a> <a class="back" href="#cite-18-2" aria-label="Return to citation 18, occurrence 2">↩2</a></li>
+<li id="ref-19"><small>Leonardo de Moura and Nikolaj Bjørner · 2008</small><a href="https://www.microsoft.com/en-us/research/publication/z3-an-efficient-smt-solver/">Z3: An Efficient SMT Solver</a>TACAS. Supported mathematical theories and program verification applications. <a class="back" href="#cite-19-1" aria-label="Return to citation 19, occurrence 1">↩</a></li>
+<li id="ref-20"><small>Nikolaj Bjørner, Leonardo de Moura, Lev Nachmanson and Christoph Wintersteiger</small><a href="https://theory.stanford.edu/~nikolaj/programmingz3.html">Programming Z3</a>The SAT core and its interaction with theory solvers. <a class="back" href="#cite-20-1" aria-label="Return to citation 20, occurrence 1">↩</a></li>
+<li id="ref-21"><small>Lawrence C. Paulson and Jasmin Christian Blanchette · 2010</small><a href="https://www.cl.cam.ac.uk/~lp15/papers/Automation/iwil2010-sledgehammer.pdf#page=6">Three Years of Experience with Sledgehammer, a Practical Link between Automatic and Interactive Theorem Provers</a>See §3, pp. 6–7 for the per-prover success rates, time limits and the losses during proof reconstruction. <a class="back" href="#cite-21-1" aria-label="Return to citation 21, occurrence 1">↩1</a> <a class="back" href="#cite-21-2" aria-label="Return to citation 21, occurrence 2">↩2</a></li>
+<li id="ref-22"><small>Koen Claessen, Nicholas Smallbone and John Hughes · 2010</small><a href="https://smallbone.se/papers/quickspec.pdf">QuickSpec: Guessing Formal Specifications using Testing</a>TAP. Forming conjectures by grouping expressions with matching test results. <a class="back" href="#cite-22-1" aria-label="Return to citation 22, occurrence 1">↩1</a> <a class="back" href="#cite-22-2" aria-label="Return to citation 22, occurrence 2">↩2</a></li>
+<li id="ref-23"><small>Leonardo de Moura · CAV 2024 retrospective</small><a href="https://www.amazon.science/blog/how-the-lean-language-brings-math-to-coding-and-coding-to-math">How the Lean language brings math to coding and coding to math</a>The founder’s account of the goals behind Lean, adapted from his keynote. <a class="back" href="#cite-23-1" aria-label="Return to citation 23, occurrence 1">↩</a></li>
+<li id="ref-24"><small>Sebastian Ullrich · 2023</small><a href="https://lean-lang.org/papers/thesis-sebastian.pdf#page=21">An Extensible Theorem Proving Frontend</a>Doctoral dissertation, Karlsruhe Institute of Technology. §§1.3.3–1.3.4 trace the motivations and releases. <a class="back" href="#cite-24-1" aria-label="Return to citation 24, occurrence 1">↩1</a> <a class="back" href="#cite-24-2" aria-label="Return to citation 24, occurrence 2">↩2</a> <a class="back" href="#cite-24-3" aria-label="Return to citation 24, occurrence 3">↩3</a> <a class="back" href="#cite-24-4" aria-label="Return to citation 24, occurrence 4">↩4</a></li>
+<li id="ref-25"><small>Theorem Proving in Lean 4</small><a href="https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/">Propositions and Proofs</a>Proofs as terms, implication and function application. <a class="back" href="#cite-25-1" aria-label="Return to citation 25, occurrence 1">↩1</a> <a class="back" href="#cite-25-2" aria-label="Return to citation 25, occurrence 2">↩2</a> <a class="back" href="#cite-25-3" aria-label="Return to citation 25, occurrence 3">↩3</a> <a class="back" href="#cite-25-4" aria-label="Return to citation 25, occurrence 4">↩4</a></li>
+<li id="ref-26"><small>Lean Language Reference</small><a href="https://lean-lang.org/doc/reference/latest/Elaboration-and-Compilation/">Elaboration and Compilation</a>From source text to checked terms and executable code. <a class="back" href="#cite-26-1" aria-label="Return to citation 26, occurrence 1">↩1</a> <a class="back" href="#cite-26-2" aria-label="Return to citation 26, occurrence 2">↩2</a></li>
+<li id="ref-27"><small>Leonardo de Moura and Grant Olney Passmore · 2013</small><a href="https://leodemoura.github.io/files/smt-strategy.pdf">The Strategy Challenge in SMT Solving</a>User-defined combinations of reasoning procedures in Z3. <a class="back" href="#cite-27-1" aria-label="Return to citation 27, occurrence 1">↩</a></li>
+<li id="ref-28"><small>Leonardo de Moura, Soonho Kong, Jeremy Avigad, Floris van Doorn and Jakob von Raumer · 2015</small><a href="https://www.andrew.cmu.edu/user/avigad/Papers/lean_system.pdf#page=5">The Lean Theorem Prover (System Description)</a>CADE. The kernel and the task of filling in omitted information. <a class="back" href="#cite-28-1" aria-label="Return to citation 28, occurrence 1">↩</a></li>
+<li id="ref-29"><small>Gabriel Ebner, Sebastian Ullrich, Jared Roesch, Jeremy Avigad and Leonardo de Moura · 2017</small><a href="https://lean-lang.org/papers/tactic.pdf#page=2">A Metaprogramming Framework for Formal Verification</a>ICFP. Lean 3 programs that inspect terms and construct proofs. <a class="back" href="#cite-29-1" aria-label="Return to citation 29, occurrence 1">↩</a></li>
+<li id="ref-30"><small>The mathlib community · 2020</small><a href="https://arxiv.org/abs/1910.09336">The Lean Mathematical Library</a>CPP. Organizing shared mathematics and finding operations through type classes. <a class="back" href="#cite-30-1" aria-label="Return to citation 30, occurrence 1">↩1</a> <a class="back" href="#cite-30-2" aria-label="Return to citation 30, occurrence 2">↩2</a></li>
+<li id="ref-31"><small>Kevin Hartnett · Quanta Magazine · 2020</small><a href="https://www.quantamagazine.org/building-the-mathematical-library-of-the-future-20201001/">Building the Mathematical Library of the Future</a>Reporting on the experience of mathematicians contributing to the library. <a class="back" href="#cite-31-1" aria-label="Return to citation 31, occurrence 1">↩</a></li>
+<li id="ref-32"><small>Sebastian Ullrich · Microsoft Research talk · 2018</small><a href="https://lean-lang.org/presentations/20181012_MSR/">Lean 4: Reimplementing Lean in Lean</a>Limitations of Lean 3 as seen by users, including requests to customize the parser and simplifier. <a class="back" href="#cite-32-1" aria-label="Return to citation 32, occurrence 1">↩1</a> <a class="back" href="#cite-32-2" aria-label="Return to citation 32, occurrence 2">↩2</a></li>
+<li id="ref-33"><small>Leonardo de Moura and Sebastian Ullrich · 2021</small><a href="https://lean-lang.org/papers/lean4.pdf#page=2">The Lean 4 Theorem Prover and Programming Language</a>CADE. The design, compiler, language extensions and reuse of answers in type class search. <a class="back" href="#cite-33-1" aria-label="Return to citation 33, occurrence 1">↩1</a> <a class="back" href="#cite-33-2" aria-label="Return to citation 33, occurrence 2">↩2</a></li>
+<li id="ref-34"><small>Lean Language Reference</small><a href="https://lean-lang.org/doc/reference/latest/Introduction/">Introduction</a>The founding aims, the development of Lean 4, the extent of its implementation in Lean and the 4.0 release date. <a class="back" href="#cite-34-1" aria-label="Return to citation 34, occurrence 1">↩</a></li>
+<li id="ref-35"><small>Lean community · 2023</small><a href="https://leanprover-community.github.io/mathlib-port-status/">Mathlib porting status</a>The project tracker records the move to Lean 4, the number of files and lines transferred, and the announcement on 16 July 2023. <a class="back" href="#cite-35-1" aria-label="Return to citation 35, occurrence 1">↩</a></li>
+<li id="ref-36"><small>Lean project · 2024</small><a href="https://lean-lang.org/doc/reference/latest/releases/v4.6.0/">Lean 4.6.0 release notes</a>Registration and use of custom simplification procedures. <a class="back" href="#cite-36-1" aria-label="Return to citation 36, occurrence 1">↩</a></li>
+<li id="ref-37"><small>Theorem Proving in Lean 4</small><a href="https://lean-lang.org/theorem_proving_in_lean4/Tactics/">Tactics</a>Goals, tactic blocks, apply and exact. <a class="back" href="#cite-37-1" aria-label="Return to citation 37, occurrence 1">↩1</a> <a class="back" href="#cite-37-2" aria-label="Return to citation 37, occurrence 2">↩2</a></li>
+<li id="ref-38"><small>Lean Language Reference · 4.19.0</small><a href="https://lean-lang.org/doc/reference/4.19.0/Tactic-Proofs/Tactic-Reference/">Tactic Reference</a>The tactics used in the examples, including cases, rfl, induction and rw. <a class="back" href="#cite-38-1" aria-label="Return to citation 38, occurrence 1">↩1</a> <a class="back" href="#cite-38-2" aria-label="Return to citation 38, occurrence 2">↩2</a> <a class="back" href="#cite-38-3" aria-label="Return to citation 38, occurrence 3">↩3</a> <a class="back" href="#cite-38-4" aria-label="Return to citation 38, occurrence 4">↩4</a></li>
+<li id="ref-39"><small>David Thrane Christiansen · Functional Programming in Lean</small><a href="https://lean-lang.org/functional_programming_in_lean/Getting-to-Know-Lean/Functions-and-Definitions/">Functions and Definitions</a>Functions, arguments, type annotations and evaluation. <a class="back" href="#cite-39-1" aria-label="Return to citation 39, occurrence 1">↩</a></li>
+<li id="ref-40"><small>Lean Language Reference · 4.19.0</small><a href="https://lean-lang.org/doc/reference/4.19.0/Axioms/">Axioms</a>Axioms, incomplete proofs and the command for inspecting dependencies. <a class="back" href="#cite-40-1" aria-label="Return to citation 40, occurrence 1">↩1</a> <a class="back" href="#cite-40-2" aria-label="Return to citation 40, occurrence 2">↩2</a></li>
+<li id="ref-41"><small>Theorem Proving in Lean 4</small><a href="https://lean-lang.org/theorem_proving_in_lean4/Induction-and-Recursion/">Induction and Recursion</a>Recursive equations, structural recursion and induction on natural numbers. <a class="back" href="#cite-41-1" aria-label="Return to citation 41, occurrence 1">↩1</a> <a class="back" href="#cite-41-2" aria-label="Return to citation 41, occurrence 2">↩2</a></li>
+<li id="ref-42"><small>PRISM · Case studies</small><a href="https://www.prismmodelchecker.org/casestudies/wlan.php">IEEE 802.11 Wireless LAN</a>Two stations, contention and the probability of both transmissions meeting a deadline. <a class="back" href="#cite-42-1" aria-label="Return to citation 42, occurrence 1">↩</a></li>
+<li id="ref-43"><small>Theorem Proving in Lean 4</small><a href="https://lean-lang.org/theorem_proving_in_lean4/Axioms-and-Computation/">Axioms and Computation</a>Classical reasoning, choice and the distinction between proof and executable computation. <a class="back" href="#cite-43-1" aria-label="Return to citation 43, occurrence 1">↩1</a> <a class="back" href="#cite-43-2" aria-label="Return to citation 43, occurrence 2">↩2</a> <a class="back" href="#cite-43-3" aria-label="Return to citation 43, occurrence 3">↩3</a></li>
+</ol>
+</section>
+</article>
+<footer><span>From Logic to Lean 4 &nbsp; · &nbsp; Examples checked with Lean 4.19.0</span><a href="#top">Back to top ↑</a></footer>
+</div>
+<script>
+(function () {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  if (location.protocol === 'file:') byId('publication-note').hidden = false;
+  const choices = Array.from(document.querySelectorAll('#variants button'));
+  function selectVariant(value) {
+    const call = bit => bit ? false : value;
+    choices.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.out === String(value))));
+    byId('rule').textContent = 'false ↦ ' + value + '   ·   true ↦ false';
+    [false, true].forEach((bit, index) => {
+      const row = byId('bit' + index);
+      const once = call(bit);
+      const twice = call(once);
+      row.cells[1].textContent = String(once);
+      row.cells[2].textContent = String(twice);
+      row.cells[3].textContent = twice === bit ? 'Yes' : 'No';
+      row.classList.toggle('bad', twice !== bit);
+    });
+    byId('verdict').textContent = value
+      ? 'Both rows return the original bit. Together they cover every value of Bool.'
+      : 'The test on false still passes. The input true comes back as false, so it refutes the claim for all bits.';
+  }
+  choices.forEach(button => button.addEventListener('click', () => selectVariant(button.dataset.out === 'true')));
+  selectVariant(true);
+  byId('variants').hidden = false;
+
+  const states = [
+    ['Start · 1 goal', 'b : Bool\n⊢ invertBit (invertBit b) = b'],
+    ['After cases b · 2 goals', '⊢ invertBit (invertBit false) = false\n⊢ invertBit (invertBit true) = true'],
+    ['After the first rfl · 1 goal', '⊢ invertBit (invertBit true) = true'],
+    ['After the second rfl · 0 goals', 'Both cases proved.']
+  ];
+  const steps = Array.from(document.querySelectorAll('#steps button'));
+  const notes = Array.from(document.querySelectorAll('#stageList li'));
+  function showStep(index) {
+    steps.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    notes.forEach((note, i) => note.classList.toggle('current', i === index));
+    byId('stepLabel').textContent = states[index][0];
+    byId('goalText').textContent = states[index][1];
+  }
+  steps.forEach(button => button.addEventListener('click', () => showStep(Number(button.dataset.step))));
+  showStep(0);
+  byId('stepper').hidden = false;
+
+  const snippets = Array.from(document.querySelectorAll('pre[data-lean] code'), code => code.textContent);
+  const download = byId('download');
+  download.href = URL.createObjectURL(new Blob([snippets.join('\n\n') + '\n'], {type: 'text/plain;charset=utf-8'}));
+  download.hidden = false;
+})();
+</script>
+</body>
+</html>
