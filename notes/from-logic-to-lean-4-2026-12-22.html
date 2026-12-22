@@ -60,6 +60,9 @@ aside.reader-question{background:#f2effb;border-color:#7354a4}
 .reader-question .tag{color:#593a89}
 .reader-question p code{background:#e8e2f6;color:#412b64}
 .reader-question .answer{margin-top:.85rem;padding-top:.85rem;border-top:1px solid #d4c9e9}
+#arrow-demo{margin-top:1rem;padding:1rem;background:var(--paper);border-radius:.4rem}
+#arrow-demo .controls{margin-bottom:0}
+#arrow-demo .micro{margin-top:.45rem}
 figure{border:1px solid var(--line);background:#fffefa;border-radius:.45rem;padding:clamp(.9rem,3.5vw,1.65rem);margin:1.65rem 0}
 figcaption,.micro{font-size:.9rem;line-height:1.58;color:var(--soft)}
 figcaption{margin-top:.85rem}
@@ -170,8 +173,9 @@ body:has(#pronunciation:not(:checked)) .say,body:has(#pronunciation:not(:checked
 <span class="guide-note">US English · Capitals mark stressed syllables.</span>
 </div>
 <p class="micro liveonly" id="publication-note" hidden>
+<strong>While we read</strong> · Explain the idea in chat first. Keep the clearest version here for rereading. Group related questions and make small local edits.<br>
 <strong>Online copy</strong> · <a href="https://zhouyou-gu.github.io/html-notes/notes/from-logic-to-lean-4-2026-12-22.html" rel="noreferrer">https://zhouyou-gu.github.io/html-notes/notes/from-logic-to-lean-4-2026-12-22.html</a><br>
-Edit this local copy first. After each revision, follow the HTML Notes privacy and publishing rules, run the site checks, and publish the same HTML at this address with its layout intact.
+Only when I say “push it up,” review the pending edits under the HTML Notes privacy rules, publish them together and check the live page.
 </p>
 </header>
 <article aria-label="From Logic to Lean 4">
@@ -237,10 +241,37 @@ Edit this local copy first. After each revision, follow the HTML Notes privacy a
 <p class="answer"><strong>Yes, <code>Prop</code> is built into Lean.</strong> It is the type of propositions. Read <code>EvenNumber : Nat → Prop</code> as “give it a natural number and it gives you a statement about that number.”</p>
 <p><strong>The definition needs no proof of evenness.</strong> The words “there exists” are part of the statement we are defining. Lean checks that the expression after <code>:=</code> forms a proposition for each <i>n</i>. For instance, <code>EvenNumber 7</code> is a valid proposition, although it is false.</p>
 <p><strong>A proof is needed to establish the statement.</strong> For example, <code>EvenNumber 6 : Prop</code> says that “six is even” is a proposition. In <code>sixEven : EvenNumber 6</code>, that same proposition now appears to the right of the colon. It tells us exactly what <code>sixEven</code> must prove. We supply <i>k</i> = 3 and check that 6 = 2 × 3.</p>
+<p class="answer" id="question-double-even"><strong>Can a function return a proposition just as it can return a number? Is the whole expression <code>∃ k : Nat, n = 2 * k</code> a proposition?</strong></p>
+<p>Yes. Compare two functions that take the same input. The type just before <code>:=</code> tells us what each function returns.</p>
+<pre tabindex="0" aria-label="Compare a function returning a number with one returning a proposition"><code><span class="kw">def</span> <span class="name">double</span> (n : Nat) : Nat :=
+  2 * n
+
+<span class="kw">def</span> <span class="name">EvenNumber</span> (n : Nat) : Prop :=
+  ∃ k : Nat, n = 2 * k</code></pre>
+<table aria-label="Both functions applied to six">
+<thead><tr><th scope="col">Function and type</th><th scope="col">With input 6</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><td><code>double : Nat → Nat</code></td><td><code>2 * 6</code></td><td>The number 12</td></tr>
+<tr><td><code>EvenNumber : Nat → Prop</code></td><td><code>∃ k : Nat, 6 = 2 * k</code></td><td>The statement “six is even”</td></tr>
+</tbody>
+</table>
+<p>Read the expressions from the inside out. Notice where the type first changes from <code>Nat</code> to <code>Prop</code>.</p>
+<table aria-label="Type of each part of the two definitions">
+<thead><tr><th scope="col">Expression</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>n</code></td><td><code>Nat</code></td><td>The input to either function.</td></tr>
+<tr><td><code>k</code></td><td><code>Nat</code></td><td>A possible half of <i>n</i>.</td></tr>
+<tr><td><code>2</code></td><td><code>Nat</code></td><td>The number two in both products.</td></tr>
+<tr><td><code>2 * n</code></td><td><code>Nat</code></td><td>Twice the input.</td></tr>
+<tr><td><code>2 * k</code></td><td><code>Nat</code></td><td>Twice the proposed half.</td></tr>
+<tr><td><code>n = 2 * k</code></td><td><code>Prop</code></td><td>The claim that this particular <i>k</i> works.</td></tr>
+<tr><td><code>∃ k : Nat, n = 2 * k</code></td><td><code>Prop</code></td><td>The claim that at least one natural number <i>k</i> works.</td></tr>
+</tbody>
+</table>
+<p>The equality <code>n = 2 * k</code> is already a proposition. Adding <code>∃ k : Nat</code> builds another proposition from it. That is why we can write <code>EvenNumber 6</code> without choosing a value for <i>k</i>. We choose 3 when we want to <em>prove</em> the statement.</p>
 </aside>
-<h3 id="sec-00-2-2"><a class="secno" href="#sec-00-2-2" aria-label="Section 00.2.2">00.2.2</a>&nbsp;Read the claim before the proof</h3>
-<p>The words <code>theorem sumEven</code> give the proposed result a name. The proposition after the colon is our claim. Read <code>∀</code> as “for every” and <code>→</code> as “implies.” In words, for every pair of natural numbers, if the first is even and the second is even, their sum is even.</p>
-<p>The proof begins at <code>by</code>. Each instruction that follows is called a <strong>tactic</strong><span class="say" data-word="tactic"> (TAK‑tik)</span>. Together they build the proof that Lean checks before we can reuse <code>sumEven</code> as a theorem.</p>
+<h3 id="sec-00-2-2"><a class="secno" href="#sec-00-2-2" aria-label="Section 00.2.2">00.2.2</a>&nbsp;Read a theorem line by line</h3>
+<p>We used <code>def</code> to say what “even” means. Now we use <code>theorem</code> to prove that the sum of two even numbers is even. Read the first three lines together, stopping at <code>by</code>.</p>
 <pre tabindex="0" aria-label="Lean 4 code" data-lean="22"><code><span class="kw">theorem</span> <span class="name">sumEven</span> :
     ∀ x y : Nat, EvenNumber x → EvenNumber y →
       EvenNumber (x + y) := <span class="kw">by</span>
@@ -250,13 +281,85 @@ Edit this local copy first. After each revision, follow the HTML Notes privacy a
   <span class="kw">obtain</span> ⟨b, hb⟩ := hy
   <span class="kw">refine</span> ⟨a + b, ?_⟩
   <span class="kw">rw</span> [ha, hb, Nat.mul_add]</code></pre>
+<p><strong>The first line, <code>theorem sumEven :</code>, introduces the proof by name.</strong> The statement continues on the next two lines.</p>
+<dl>
+<dt><code>theorem</code></dt>
+<dd>This keyword tells Lean that we are stating a proposition and supplying a proof. Lean checks the proof before accepting the theorem.</dd>
+<dt><code>sumEven</code></dt>
+<dd>We chose this name. Once Lean accepts the proof, we can use <code>sumEven</code> in another argument without repeating the proof.</dd>
+<dt><code>:</code></dt>
+<dd>Read this colon as “has type,” just as in <code>6 : Nat</code>. Here the object we are naming is a proof, so its type is the entire proposition from <code>∀</code> up to <code>:=</code>.</dd>
+</dl>
+<p><strong>Read the statement from left to right.</strong></p>
+<dl>
+<dt><code>∀ x y : Nat,</code></dt>
+<dd><code>∀</code> means “for every.” The second colon gives both <code>x</code> and <code>y</code> the type <code>Nat</code>. The comma ends the list of variables and begins the claim about them. Read this part as “for every pair of natural numbers <i>x</i> and <i>y</i>.”</dd>
+<dt><code>EvenNumber x → EvenNumber y → EvenNumber (x + y)</code></dt>
+<dd><code>EvenNumber x</code> applies our definition to <code>x</code> and says “<i>x</i> is even.” Each arrow means “implies.” Together they say “If <i>x</i> is even, then (if <i>y</i> is even, then <i>x + y</i> is even).” The parentheses in <code>EvenNumber (x + y)</code> make the entire sum the input to <code>EvenNumber</code>.</dd>
+</dl>
+<p>Call that whole statement <code>P</code> for a moment. <strong>The statement is itself the type of its proofs.</strong> We can now read two different uses of “has type.”</p>
+<ul>
+<li><code>P : Prop</code> says that the statement about all pairs of natural numbers is a proposition.</li>
+<li><code>sumEven : P</code> says that <code>sumEven</code> is a proof of that particular proposition.</li>
+</ul>
+<p><strong>The last two pieces, <code>:=</code> and <code>by</code>, have separate jobs.</strong></p>
+<dl>
+<dt><code>:=</code></dt>
+<dd>Lean reads these two characters as one symbol. Read it aloud as “is given by.” In <code>def EvenNumber</code>, the expression after <code>:=</code> supplied a proposition. Here it must supply a proof of <code>P</code>. The ordinary <code>=</code> in <code>n = 2 * k</code> has a different job. It states that two numbers are equal.</dd>
+<dt><code>by</code></dt>
+<dd>If we already have a proof of the required type, we can put its name directly after <code>:=</code>. Here we use <code>by</code> to build the proof from the indented instructions below it. Each instruction is called a <strong>tactic</strong><span class="say" data-word="tactic"> (TAK‑tik)</span>. Lean starts with the whole statement <code>P</code> as the goal. The first instruction, <code>intro x y</code>, gives names to the two arbitrary natural numbers.</dd>
+</dl>
 <aside class="reader-question" id="question-sum-even" aria-labelledby="question-sum-even-title">
 <span class="tag">Reader question &nbsp; · &nbsp; 02</span>
-<p id="question-sum-even-title"><strong>In <code>sumEven</code>, why does <code>EvenNumber x</code> imply <code>EvenNumber y</code>?</strong></p>
-<p class="answer"><strong>It doesn’t.</strong> Lean reads <code>A → B → C</code> as <code>A → (B → C)</code>. The conclusion of the first arrow is the entire statement in parentheses.</p>
-<p><code>EvenNumber x → (EvenNumber y → EvenNumber (x + y))</code></p>
-<p>Take <i>x</i> = 6. Once we know that six is even, the theorem gives us the rule “<strong>If <i>y</i> is even, then 6 + <i>y</i> is even.</strong>” We still need a separate proof that <i>y</i> is even. For <i>y</i> = 8, we can conclude that 14 is even. For <i>y</i> = 7, the second hypothesis fails.</p>
-<p>That is why <code>intro hx hy</code> introduces two hypotheses. We assume both when proving the theorem and supply both proofs when applying it.</p>
+<p id="question-sum-even-title"><strong>In <code>sumEven</code>, does <code>EvenNumber x</code> imply <code>EvenNumber y</code>?</strong></p>
+<p>No. Lean reads <code>A → B → C</code> as <code>A → (B → C)</code>. In English, <strong>“If A, then (if B, then C).”</strong> The <strong>parentheses</strong><span class="say" data-word="parentheses"> (puh‑REN‑thuh‑seez)</span> group the whole sentence that follows the first “then.” A proof of A gives you the rule <code>B → C</code>. You still need a proof of B.</p>
+<p>For <code>sumEven</code>, read “If <i>x</i> is even, then (if <i>y</i> is even, then <i>x + y</i> is even).” Knowing that 6 is even leaves us free to choose 8 or 7 for <i>y</i>. Only 8 satisfies the second condition. That is why <code>intro hx hy</code> introduces two separate hypotheses.</p>
+<p class="answer"><strong>How do I read three or four arrows?</strong></p>
+<p>Each arrow adds one “if … then …” to the sentence. The last letter is the conclusion, so it has no “if.” Lean lets us omit the parentheses shown below.</p>
+<table aria-label="Reading chains of implications">
+<thead><tr><th scope="col">Lean with parentheses</th><th scope="col">Read aloud</th></tr></thead>
+<tbody>
+<tr><td>A → (B → C)</td><td>If A, then (if B, then C).</td></tr>
+<tr><td>A → (B → (C → D))</td><td>If A, then (if B, then (if C, then D)).</td></tr>
+<tr><td>A → (B → (C → (D → E)))</td><td>If A, then (if B, then (if C, then (if D, then E))).</td></tr>
+</tbody>
+</table>
+<div id="arrow-demo" class="liveonly" hidden>
+<div aria-live="polite" aria-atomic="true">
+<p><strong id="arrow-rule">A → (B → (C → (D → E)))</strong></p>
+<p class="micro" id="arrow-result">Start with a proof of the four-arrow rule. Supply one proof at a time to reach E.</p>
+</div>
+<div class="controls">
+<button type="button" id="arrow-next">Supply a proof of A</button>
+<button type="button" id="arrow-reset">Start over</button>
+</div>
+</div>
+<p class="answer"><strong>Can implications branch? Do the branches need separate lines?</strong></p>
+<p>Yes, implications can branch. The symbol <code>∧</code> means “and.” Its position tells us whether we are joining conditions or conclusions.</p>
+<ul>
+<li><strong>Two conditions, one conclusion.</strong> <code>(A ∧ B) → C</code> says “If A and B both hold, then C.” This expresses the same claim as <code>A → B → C</code>, with the two proofs supplied together.</li>
+<li><strong>One condition, two conclusions.</strong> <code>A → (B ∧ C)</code> says “If A holds, then both B and C hold.” You can also write the two rules together as <code>(A → B) ∧ (A → C)</code>.</li>
+</ul>
+<p>Separate lines are optional. If you want to use each rule by name, you can give them names such as <code>h₁ : A → B</code> and <code>h₂ : A → C</code>. A line break alone does not create a branch.</p>
+<p class="answer" id="question-false-implication"><strong>Can the implication <code>A → B</code> itself be false? When do I need to prove it?</strong></p>
+<p>Yes. Consider the claim “If <i>x</i> = 6, then 2<i>x</i> is odd.” At <i>x</i> = 6, the hypothesis A is true. The conclusion B is false because 2 × 6 = 12 is even. This makes <strong>the whole implication false</strong>.</p>
+<p>The whole statement <code>A → B</code> can play different roles in Lean.</p>
+<ul>
+<li><strong>As a conjecture,</strong> you can state it without a proof. Here, 6 gives a counterexample.</li>
+<li><strong>As an assumption,</strong> you can take <code>h : A → B</code> as given. Any conclusion that relies on <code>h</code> depends on that assumption.</li>
+<li><strong>As a theorem,</strong> it needs a proof. You may assume A, but you must then prove B. In this example, that would require proving that 12 is odd.</li>
+</ul>
+<p class="answer" id="question-incomplete-proof"><strong>What if I don’t have a complete proof yet? Can I still start with <code>by</code>?</strong></p>
+<p>Yes. You can write <code>by</code> before you know the first step. Lean takes the statement as your initial goal. As you try each tactic, Lean shows you what you still need to prove.</p>
+<p>Suppose you know only the first two steps of <code>sumEven</code>. Here is a draft with <code>sorry</code> marking the gap.</p>
+<pre tabindex="0" aria-label="Unfinished draft of sumEven"><code><span class="kw">theorem</span> <span class="name">sumEven</span> :
+    ∀ x y : Nat, EvenNumber x → EvenNumber y →
+      EvenNumber (x + y) := <span class="kw">by</span>
+  <span class="kw">intro</span> x y
+  <span class="kw">intro</span> hx hy
+  <span class="kw">sorry</span></code></pre>
+<p>Just before <code>sorry</code>, you have evidence that <i>x</i> and <i>y</i> are even. The goal is <code>⊢ EvenNumber (x + y)</code>. If you stop after <code>intro hx hy</code>, Lean reports that goal as unsolved.</p>
+<p><strong><code>sorry</code> lets you postpone the proof.</strong> Lean issues a warning and lets you use <code>sumEven</code> in later work. The goal disappears from the screen, but any result that relies on this draft still depends on the missing proof. To finish, replace <code>sorry</code> with the steps in <a href="#sec-00-2-3">Section 00.2.3</a>.</p>
 </aside>
 <figure id="intro-tactic">
 <div class="figtop">Two meanings of <code>intro</code></div>
@@ -273,6 +376,35 @@ hx : EvenNumber x
 hy : EvenNumber y
 ⊢ EvenNumber (x + y)</code></pre>
 <p>Compare <code>x</code> with <code>hx</code>. The first is a number. The second is evidence that the number is even. In <code>hx : EvenNumber x</code>, the proposition itself is the type of the evidence. The proof may now use <code>hx</code> because the theorem promises a result conditional on that hypothesis.</p>
+<aside class="reader-question" id="question-intro-apply" aria-labelledby="question-intro-apply-title">
+<span class="tag">Reader question &nbsp; · &nbsp; 03</span>
+<p id="question-intro-apply-title"><strong>When I write <code>intro hx</code>, where does the proof that <i>x</i> is even come from? Who actually has to prove it?</strong></p>
+<p>In <code>sumEven</code>, <code>intro x y</code> gives us two natural numbers. We still know nothing about their evenness. The next goal begins with <code>EvenNumber x →</code>, so the theorem promises a result <em>if we are given</em> evidence that <i>x</i> is even. <code>intro hx</code> gives that promised input a name. Whoever uses the theorem must supply it.</p>
+<p><strong>Try the same rule in two directions.</strong> Let <code>B</code> stand for a proposition. Keep the rule <code>EvenNumber 6 → B</code> fixed and watch where it appears relative to <code>⊢</code>.</p>
+<p class="answer"><strong>1. Proving the rule with <code>intro</code></strong></p>
+<p>Our goal is <code>⊢ EvenNumber 6 → B</code>. Read it as “Given a proof that 6 is even, prove B.” After <code>intro h6</code>, Lean shows</p>
+<pre tabindex="0" aria-label="Proof state after introducing the hypothesis"><code>h6 : EvenNumber 6
+⊢ B</code></pre>
+<p>We may use <code>h6</code> while proving B. Lean never had to calculate half of 6. In fact, <code>intro</code> would also work on <code>⊢ EvenNumber 7 → B</code>. It can introduce a hypothesis even when that hypothesis is false. We still have to prove B under that assumption.</p>
+<p><strong>Could I use the same trick on <code>⊢ EvenNumber 6</code>?</strong> No. Here “6 is even” is the entire goal. There is no hypothesis to introduce, so <code>intro h6</code> fails even though 6 really is even.</p>
+<p class="answer"><strong>2. Using the rule with <code>apply</code><span class="say" data-word="apply"> (uh‑PLY)</span></strong></p>
+<p>Now suppose we already have a proof of the rule, called <code>h</code>, and want to establish B.</p>
+<pre tabindex="0" aria-label="Proof state before applying the rule"><code>h : EvenNumber 6 → B
+⊢ B</code></pre>
+<p><code>apply h</code> matches the conclusion of the rule to our goal. Lean asks us for the evidence that the rule needs. <strong>The very same statement we assumed above is now ours to prove.</strong></p>
+<ol>
+<li><code>apply h</code> changes the goal from <code>⊢ B</code> to <code>⊢ EvenNumber 6</code>.</li>
+<li><code>unfold EvenNumber</code> replaces the name with its definition. The goal becomes <code>⊢ ∃ k : Nat, 6 = 2 * k</code>. We need a natural number whose double is 6.</li>
+<li><code>refine ⟨3, ?_⟩</code> supplies 3 as the witness. The <code>?_</code> leaves one fact to check, <code>⊢ 6 = 2 * 3</code>.</li>
+<li><code>rfl</code> lets Lean compute 2 × 3. Both sides reduce to 6, so the equality follows from <code>6 = 6</code>.</li>
+</ol>
+<p>We have now supplied the proof of <code>EvenNumber 6</code> that <code>h</code> needed. Applying <code>h</code> to that proof establishes B. Here are the four steps together.</p>
+<pre tabindex="0" aria-label="Complete Lean example of applying the rule and proving that six is even"><code><span class="kw">example</span> (B : Prop) (h : EvenNumber 6 → B) : B := <span class="kw">by</span>
+  <span class="kw">apply</span> h
+  <span class="kw">unfold</span> EvenNumber
+  <span class="kw">refine</span> ⟨3, ?_⟩
+  <span class="kw">rfl</span></code></pre>
+</aside>
 <h3 id="sec-00-2-3"><a class="secno" href="#sec-00-2-3" aria-label="Section 00.2.3">00.2.3</a>&nbsp;Finish the calculation</h3>
 <ol>
 <li><strong>Unpack the hypotheses<span class="say" data-word="hypotheses"> (high‑PAH‑thuh‑seez)</span>.</strong> <code>obtain ⟨a, ha⟩ := hx</code><span class="say" data-word="obtain"> (uhb‑TAYN)</span> gives us a number <i>a</i> and evidence <code>ha</code> that <i>x = 2a</i>. The next line gives us <i>b</i> and the equality <i>y = 2b</i>.</li>
@@ -682,6 +814,32 @@ hy : EvenNumber y
 <pre tabindex="0" aria-label="Lean 4 code" data-lean="13"><code>#print axioms invertByDecision</code></pre>
 <p>For both theorems Lean 4.19.0 reports no axioms. In a draft, the placeholder <code>sorry</code> can temporarily fill a missing proof. A theorem that relies on it will show a dependency on <code>sorryAx</code>. Inspect the theorem statement as well. Assumptions explicitly supplied as inputs can restrict the conclusion even if the axiom report is empty.<a class="ref" id="cite-40-1" href="#ref-40" title="Axioms" aria-label="Source 40">[40]</a></p>
 </details>
+<h3 id="sec-05-5"><a class="secno" href="#sec-05-5" aria-label="Section 05.5">05.5</a>&nbsp;Repeat an operation with a <code>for</code> loop</h3>
+<p>We wrote <code>invertBit (invertBit b)</code> to flip a bit twice. Suppose the caller chooses the number of flips. A <strong>loop</strong> lets us write the instruction once and run it <i>n</i> times. Each pass starts with the bit left by the previous pass.</p>
+<pre tabindex="0" aria-label="Lean 4 loop that flips a bit n times" data-lean="24"><code><span class="kw">def</span> <span class="name">flipN</span> (n : Nat) (start : Bool) : Bool := Id.run <span class="kw">do</span>
+  <span class="kw">let mut</span> bit := start
+  <span class="kw">for</span> _ <span class="kw">in</span> [:n] <span class="kw">do</span>
+    bit := invertBit bit
+  <span class="kw">return</span> bit
+
+#eval flipN 0 false  -- false
+#eval flipN 3 false  -- true
+#eval flipN 4 false  -- false</code></pre>
+<p>Trace <code>flipN 3 false</code>. The starting value is <code>false</code>. Each arrow below represents one execution of <code>bit := invertBit bit</code>.</p>
+<div class="route" aria-label="Starting at false, three flips give true, false, then true"><span>false</span> → <span>true</span> → <span>false</span> → <span>true</span></div>
+<dl>
+<dt><code>Id.run do</code></dt>
+<dd>The first <code>do</code> begins a sequence of instructions. <code>Id.run</code> lets us use the result of that sequence as an ordinary <code>Bool</code>, exactly the type promised by <code>flipN</code>.</dd>
+<dt><code>let mut bit := start</code></dt>
+<dd>Give <code>bit</code> its starting value. The word <code>mut</code> is short for <strong>mutable</strong><span class="say" data-word="mutable"> (MYOO‑tuh‑buhl)</span>. It lets us give <code>bit</code> a new value as the program runs.</dd>
+<dt><code>for _ in [:n] do</code></dt>
+<dd>For <i>n</i> = 3, the range <code>[:3]</code> visits 0, 1 and 2. The second <code>do</code> starts the instructions to repeat for each of those numbers. The underscore <code>_</code> means we have no use for the number itself. We only need the count.</dd>
+<dt><code>bit := invertBit bit</code></dt>
+<dd>Read the right side first. Lean flips the current value of <code>bit</code>, then uses the result as the new value. This is the only line indented under <code>for</code>, so it is the only line that repeats.</dd>
+<dt><code>return bit</code></dt>
+<dd>This instruction has the same indentation as <code>for</code>. It runs once, after the loop ends. If <i>n</i> = 0, the loop skips the update entirely and the function returns <code>start</code>.</dd>
+</dl>
+<p>In <code>flipN</code> we count individual flips. In <a href="#induction">Section 06</a> we count <em>pairs</em> of flips. Four flips make two pairs. We will use the theorem <code>invertTwice</code> to prove that every number of pairs restores the starting bit.</p>
 </section>
 <section id="induction">
 <div class="chapter"><a href="#induction" aria-label="Section 06">06</a> &nbsp; / &nbsp; Beyond a finite table</div>
@@ -719,6 +877,153 @@ hy : EvenNumber y
 <details><summary>Check the assumptions of the induction proof</summary>
 <pre tabindex="0" aria-label="Lean 4 code" data-lean="8"><code>#print axioms repeatPair_ok</code></pre>
 <p>Lean reports no axioms. Both the theorem for a single pair and the argument for all counts use the rules for the types themselves.</p></details>
+<h3 id="sec-06-2"><a class="secno" href="#sec-06-2" aria-label="Section 06.2">06.2</a>&nbsp;Find the effect of one more pass through the loop</h3>
+<p>We have proved a theorem about <code>repeatPair</code>. We still want a theorem about the actual <code>for</code> loop in <a href="#sec-05-5">Section 05.5</a>. We can keep <code>flipN</code> exactly as we wrote it. Since it counts individual flips, our goal for <i>n</i> pairs is <code>flipN (2 * n) b = b</code>.</p>
+<p>One more pair means two more passes through the loop. Start with <em>one</em> extra pass. Compare two runs that begin with the same bit.</p>
+<table aria-label="Two runs of flipN starting with false">
+<thead><tr><th scope="col">Call</th><th scope="col">Numbers visited</th><th scope="col">Bit returned</th></tr></thead>
+<tbody>
+<tr><td><code>flipN 3 false</code></td><td>0, 1, 2</td><td>true</td></tr>
+<tr><td><code>flipN 4 false</code></td><td>0, 1, 2, <strong>3</strong></td><td>false</td></tr>
+</tbody>
+</table>
+<p>At the end of the third pass, both runs hold <code>true</code>. The shorter run returns it. The longer run uses it as the input to one more execution of the same line.</p>
+<div class="formula">bit := invertBit bit</div>
+<p>Now replace 3 by any count <i>k</i> and <code>false</code> by any starting bit <i>b</i>. Both runs start at <i>b</i> and perform the same first <i>k</i> updates. Just before the extra pass, the value of <code>bit</code> is therefore <code>flipN k b</code>. Substitute that expression for <code>bit</code> on the right of the update. The last pass gives <code>invertBit (flipN k b)</code>.</p>
+<p>This gives us the statement of <code>flipN_succ</code>. The suffix <code>succ</code> stands for <em>successor</em>, the number <i>k</i> + 1. We chose the statement by reading the loop body. The tactic on the last line proves it.</p>
+<pre tabindex="0" aria-label="One extra pass of the original loop" data-lean="25"><code><span class="kw">theorem</span> <span class="name">flipN_succ</span> (k : Nat) (b : Bool) :
+    flipN (k + 1) b = invertBit (flipN k b) := <span class="kw">by</span>
+  <span class="kw">simp</span> [flipN, Id.run, List.range'_concat, List.foldl_append]</code></pre>
+<h3 id="sec-06-3"><a class="secno" href="#sec-06-3" aria-label="Section 06.3">06.3</a>&nbsp;Follow the proof inside <code>simp</code></h3>
+<p>Lean cannot run the loop a fixed number of times because <i>k</i> is unknown. The tactic <code>simp</code> calls Lean’s <strong>simplifier</strong><span class="say" data-word="simplifier"> (SIM‑pluh‑fy‑er)</span>. It looks for parts of the goal that match known rules and rewrites them until no further rule applies. The names in brackets add definitions and rules to the ones Lean already uses. Their order in the list does not prescribe the order of the proof.</p>
+<p><strong>1. Open the loop.</strong> With <code>simp [flipN, Id.run]</code>, Lean unfolds the program and uses library rules for a loop that visits every number in a range. Two expressions appear in the resulting goal.</p>
+<dl>
+<dt><code>List.range' 0 k</code></dt>
+<dd>The list of <i>k</i> numbers starting at zero. For example, <code>List.range' 0 3</code> gives <code>[0, 1, 2]</code>.</dd>
+<dt><code>List.foldl step b xs</code></dt>
+<dd>A <strong>left fold</strong> starts with <code>b</code> and visits the list <code>xs</code> from left to right. At each entry, <code>step</code> takes the current bit and the entry, then returns the next bit. Here <code>step</code> is shorthand for <code>fun bit _ =&gt; invertBit bit</code>. The underscore reflects the <code>_</code> in the original loop. The update ignores the entry itself.</dd>
+</dl>
+<p><strong>2. Separate the final entry.</strong> The theorem <code>List.range'_concat</code> lets Lean split the longer range into the first <i>k</i> entries and the single entry <i>k</i>. The symbol <code>++</code> joins two lists.</p>
+<div class="formula">[0, 1, 2, 3] = [0, 1, 2] ++ [3]<br>List.range' 0 (k + 1) = List.range' 0 k ++ [k]</div>
+<p><strong>3. Pass the earlier result to the last update.</strong> Let <code>xs</code> stand for the first <i>k</i> entries. The theorem <code>List.foldl_append</code> says that processing two joined lists gives the same result as processing the first list and using its result to start the second.</p>
+<div class="formula">List.foldl step b (xs ++ [k])<br>= List.foldl step (List.foldl step b xs) [k]<br>= invertBit (List.foldl step b xs)</div>
+<p>The last line follows because <code>[k]</code> contains just one entry. The inner result is exactly the value of <code>flipN k b</code>. Both sides of the original goal now agree, so <code>simp</code> closes the goal without ever choosing a value for <i>k</i>.</p>
+<details id="flipN-simp-steps">
+<summary>Inspect the same proof one instruction at a time</summary>
+<p>In the Lean editor, place the cursor after each instruction to see the goal at that point. The keyword <code>example</code> asks Lean to check the proof without giving it another name.</p>
+<pre tabindex="0" aria-label="The one-step loop proof with separate rewrites" data-lean="26"><code><span class="kw">example</span> (k : Nat) (b : Bool) :
+    flipN (k + 1) b = invertBit (flipN k b) := <span class="kw">by</span>
+  <span class="kw">simp</span> [flipN, Id.run]
+  <span class="kw">rw</span> [List.range'_concat]
+  <span class="kw">rw</span> [List.foldl_append]
+  <span class="kw">rfl</span></code></pre>
+<p>After the first line of the proof, Lean 4.19.0 shows the following goal. The expression <code>fun b a =&gt; invertBit b</code> is the update we abbreviated as <code>step</code> above.</p>
+<pre tabindex="0" aria-label="Remaining goal after unfolding flipN"><code>⊢ List.foldl (fun b a =&gt; invertBit b) b (List.range' 0 (k + 1)) =
+    invertBit (List.foldl (fun b a =&gt; invertBit b) b (List.range' 0 k))</code></pre>
+<p>The two <code>rw</code> commands isolate the last entry. The final <code>rfl</code> works because Lean can compute one update on a list of length one, even when the starting bit is unknown.</p>
+<p>To see the rules the shorter proof used, replace <code>simp</code> with <code>simp?</code> in <code>flipN_succ</code>. Lean suggests a proof beginning with <code>simp only</code>, which restricts the simplifier to the listed rules. Among them, <code>Std.Range.forIn_eq_forIn_range'</code> lets us reason about the range as a list. Then <code>List.forIn_yield_eq_foldl</code> lets us reason about the loop as a left fold because every pass sends the updated bit on to the next pass. These rules justify the change of expression inside the proof. The program still runs the original loop.</p>
+</details>
+<h3 id="sec-06-4"><a class="secno" href="#sec-06-4" aria-label="Section 06.4">06.4</a>&nbsp;Prove that an even number of flips restores the bit</h3>
+<p>We can now use <code>flipN_succ</code> twice, once for each flip in the extra pair. The proof below refers directly to the original <code>flipN</code> function.</p>
+<pre tabindex="0" aria-label="Proof for every even number of iterations of flipN" data-lean="27"><code><span class="kw">theorem</span> <span class="name">flipN_even</span> (n : Nat) (b : Bool) :
+    flipN (2 * n) b = b := <span class="kw">by</span>
+  <span class="kw">induction</span> n <span class="kw">with</span>
+  | zero =&gt; <span class="kw">simp</span> [flipN, Id.run]
+  | succ n ih =&gt;
+    <span class="kw">rw</span> [Nat.mul_succ]
+    <span class="kw">rw</span> [flipN_succ, flipN_succ]
+    <span class="kw">rw</span> [invertTwice, ih]</code></pre>
+<p>At zero pairs, the loop makes no updates and returns <code>b</code>. In the next case, <code>ih</code> is the induction hypothesis <code>flipN (2 * n) b = b</code>. Follow the left side of the goal for <i>n</i> + 1 pairs.</p>
+<table aria-label="Induction step for the original for loop">
+<thead><tr><th scope="col">Reason</th><th scope="col">Left side of the goal</th></tr></thead>
+<tbody>
+<tr><td>Start with one more pair</td><td><code>flipN (2 * (n + 1)) b</code></td></tr>
+<tr><td><code>Nat.mul_succ</code></td><td><code>flipN (2 * n + 2) b</code></td></tr>
+<tr><td>Apply <code>flipN_succ</code> twice</td><td><code>invertBit (invertBit (flipN (2 * n) b))</code></td></tr>
+<tr><td><code>invertTwice</code></td><td><code>flipN (2 * n) b</code></td></tr>
+<tr><td>Use <code>ih</code></td><td><code>b</code></td></tr>
+</tbody>
+</table>
+<p>For <code>repeatPair</code>, the definition itself exposed the last pair. For <code>flipN</code>, we proved the effect of the last pass from the loop body. That one theorem lets us use induction while keeping the program from Section 05.5 unchanged.</p>
+<h3 id="sec-06-5"><a class="secno" href="#sec-06-5" aria-label="Section 06.5">06.5</a>&nbsp;Ask Lean to find the last step</h3>
+<p>In the last proof we supplied the name <code>invertTwice</code>. Suppose we remember the effect of flipping a bit twice but have forgotten the theorem’s name. We can ask Lean to search for a proof of the goal in front of us.</p>
+<p>First give the property a name. Recall that <code>EvenNumber</code> takes a number and returns a proposition. Here the input is a whole program.</p>
+<pre tabindex="0" aria-label="A property that takes a program as its input" data-lean="28"><code><span class="kw">def</span> <span class="name">RestoresAfterPairs</span> (f : Nat → Bool → Bool) : Prop :=
+  ∀ (n : Nat) (b : Bool), f (2 * n) b = b</code></pre>
+<p>Substituting <code>flipN</code> for <code>f</code> gives exactly the statement of <code>flipN_even</code>. This time we will prove it by opening the loop in the induction step and leaving the final search to <code>exact?</code>.</p>
+<pre tabindex="0" aria-label="Let Lean find a proof of the final goal" data-lean="29"><code><span class="kw">theorem</span> <span class="name">flipN_restores</span> : RestoresAfterPairs flipN := <span class="kw">by</span>
+  <span class="kw">unfold</span> RestoresAfterPairs
+  <span class="kw">intro</span> n b
+  <span class="kw">induction</span> n <span class="kw">with</span>
+  | zero =&gt; <span class="kw">simp</span> [flipN, Id.run]
+  | succ n ih =&gt;
+    <span class="kw">rw</span> [Nat.mul_succ]
+    <span class="kw">simp_all</span> [flipN, Id.run, List.range'_concat]
+    <span class="kw">exact?</span></code></pre>
+<p>After <code>Nat.mul_succ</code>, the longer run has two extra flips. The tactic <code>simp_all</code> simplifies the hypotheses and the goal together. It exposes those two flips and uses <code>ih</code> to replace the bit after the first <code>2 * n</code> flips with <code>b</code>. One goal remains.</p>
+<div class="formula">⊢ invertBit (invertBit b) = b</div>
+<p>With <code>exact</code>, we supply a proof. With <code>exact?</code>, we ask Lean to find one. Running this guide’s examples together in Lean 4.19.0 produced the suggestion <code>exact invertByDecision b</code>. The proof <code>exact invertTwice b</code> also works. We proved the same statement in <a href="#sec-05-2">Section 05.2</a> and <a href="#sec-05-3">Section 05.3</a>, so either proof fits.</p>
+<p>We chose induction and supplied the rules for opening the loop. Lean found the last step. We can isolate that step to see why the search succeeded.</p>
+<h3 id="sec-06-6"><a class="secno" href="#sec-06-6" aria-label="Section 06.6">06.6</a>&nbsp;Change the theorem’s name and keep its statement</h3>
+<p>The names <code>invertBit</code> and <code>invertTwice</code> sound related. <code>invertBit</code> names the operation in the equation. <code>invertTwice</code> names a proof of that equation. To see the difference, give the proof a name that says nothing about flipping bits.</p>
+<p>Each experiment has its own copy of the switch. The keyword <code>namespace</code><span class="say" data-word="namespace"> (NAYM‑spays)</span> gives the names inside it a common prefix. For example, the full name of the function below is <code>NameTest.invertBit</code>. This lets us keep the experiments together in one Lean file.</p>
+<pre tabindex="0" aria-label="Search with a theorem called result17" data-lean="30"><code><span class="kw">namespace</span> <span class="name">NameTest</span>
+
+<span class="kw">def</span> <span class="name">invertBit</span> : Bool → Bool
+  | false =&gt; true
+  | true  =&gt; false
+
+<span class="kw">theorem</span> <span class="name">result17</span> (x : Bool) : invertBit (invertBit x) = x := <span class="kw">by</span>
+  <span class="kw">cases</span> x
+  · <span class="kw">rfl</span>
+  · <span class="kw">rfl</span>
+
+<span class="kw">example</span> (b : Bool) : invertBit (invertBit b) = b := <span class="kw">by</span>
+  <span class="kw">exact?</span>
+
+<span class="kw">end</span> <span class="name">NameTest</span></code></pre>
+<p>Lean suggested <code>exact result17 b</code>. Compare the statement of the available theorem with the goal.</p>
+<table aria-label="Matching a theorem to a proof goal">
+<thead><tr><th scope="col">Expression</th><th scope="col">Proposition</th></tr></thead>
+<tbody>
+<tr><td>What <code>result17 x</code> proves</td><td><code>invertBit (invertBit x) = x</code></td></tr>
+<tr><td>What we need</td><td><code>invertBit (invertBit b) = b</code></td></tr>
+</tbody>
+</table>
+<p>Every occurrence of <code>invertBit</code> in these two rows refers to the very same definition. Lean can fill the input <code>x</code> with <code>b</code> so that the entire statement matches the goal. This is <strong>unification</strong>. The name <code>result17</code> lets us refer to the proof once Lean has found it.</p>
+<h3 id="sec-06-7"><a class="secno" href="#sec-06-7" aria-label="Section 06.7">06.7</a>&nbsp;Use a theorem about a different implementation</h3>
+<p>Now change the operation inside the theorem. The original <code>invertBit</code> selects a branch by pattern matching. A second function, <code>otherFlip</code>, uses an <code>if</code> expression. This time <code>result17</code> proves the equation for <code>otherFlip</code>.</p>
+<pre tabindex="0" aria-label="A theorem for a second implementation of the bit flip" data-lean="31"><code><span class="kw">namespace</span> <span class="name">CodeTest</span>
+
+<span class="kw">def</span> <span class="name">invertBit</span> : Bool → Bool
+  | false =&gt; true
+  | true  =&gt; false
+
+<span class="kw">def</span> <span class="name">otherFlip</span> (x : Bool) : Bool :=
+  <span class="kw">if</span> x <span class="kw">then</span> false <span class="kw">else</span> true
+
+<span class="kw">theorem</span> <span class="name">result17</span> (x : Bool) : otherFlip (otherFlip x) = x := <span class="kw">by</span>
+  <span class="kw">cases</span> x
+  · <span class="kw">rfl</span>
+  · <span class="kw">rfl</span></code></pre>
+<p>Keep the goal about <code>invertBit</code>. Supplying <code>b</code> to <code>result17</code> now gives a different expression.</p>
+<div class="formula">Available &nbsp; otherFlip (otherFlip b) = b<br>Goal &nbsp; &nbsp; &nbsp; invertBit (invertBit b) = b</div>
+<p>Here <code>exact?</code> alone could not close the goal. We can explain the missing connection in one sentence. For every bit <code>x</code>, the two implementations return the same value. There are only two inputs, so we can prove this by cases.</p>
+<pre tabindex="0" aria-label="Check the initial search failure and use the equality between the functions" data-lean="32"><code><span class="kw">theorem</span> <span class="name">sameFlip</span> (x : Bool) : invertBit x = otherFlip x := <span class="kw">by</span>
+  <span class="kw">cases</span> x
+  · <span class="kw">rfl</span>
+  · <span class="kw">rfl</span>
+
+<span class="kw">example</span> (b : Bool) : invertBit (invertBit b) = b := <span class="kw">by</span>
+  <span class="kw">fail_if_success</span> <span class="kw">exact?</span>
+  <span class="kw">rw</span> [sameFlip, sameFlip]
+  <span class="kw">exact?</span>
+
+<span class="kw">end</span> <span class="name">CodeTest</span></code></pre>
+<p>The line <code>fail_if_success exact?</code> checks that the initial search really does fail in this example. It leaves the goal in place. The next line uses <code>sameFlip</code> twice, once for each call.</p>
+<div class="formula">invertBit (invertBit b) = b<br>↓ &nbsp; rewrite the outer call<br>otherFlip (invertBit b) = b<br>↓ &nbsp; rewrite the inner call<br>otherFlip (otherFlip b) = b</div>
+<p>Now <code>exact?</code> succeeds with <code>exact result17 b</code>. Lean can recognize some equalities by computation alone. Here we supplied a separate proof of agreement and used it to change the goal. The original goal was true even when the first search failed.</p>
+<p>In all three experiments we supplied the goal. The next step is to let the program itself suggest a statement worth proving.</p>
 </section>
 <section id="discovery">
 <div class="chapter"><a href="#discovery" aria-label="Section 07">07</a> &nbsp; / &nbsp; From a program to a law</div>
@@ -878,6 +1183,23 @@ hy : EvenNumber y
   'use strict';
   const byId = id => document.getElementById(id);
   if (location.protocol === 'file:') byId('publication-note').hidden = false;
+  const arrowRules = ['A → (B → (C → (D → E)))', 'B → (C → (D → E))', 'C → (D → E)', 'D → E', 'E'];
+  const nextProof = byId('arrow-next');
+  let supplied = 0;
+  function showRule(index) {
+    supplied = index;
+    const done = index === arrowRules.length - 1;
+    byId('arrow-rule').textContent = arrowRules[index];
+    byId('arrow-result').textContent = done
+      ? 'You supplied proofs of A, B, C and D. You now have a proof of E.'
+      : index === 0 ? 'Start with a proof of the four-arrow rule. Supply one proof at a time to reach E.'
+      : 'After the proof of ' + arrowRules[index - 1][0] + ', the rule still needs a proof of ' + arrowRules[index][0] + '.';
+    nextProof.disabled = done;
+    nextProof.textContent = done ? 'Proof complete' : 'Supply a proof of ' + arrowRules[index][0];
+  }
+  nextProof.addEventListener('click', () => showRule(supplied + 1));
+  byId('arrow-reset').addEventListener('click', () => showRule(0));
+  byId('arrow-demo').hidden = false;
   const choices = Array.from(document.querySelectorAll('#variants button'));
   function selectVariant(value) {
     const call = bit => bit ? false : value;
