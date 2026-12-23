@@ -329,3 +329,59 @@ tbody tr:nth-child(even) {
 .control-note figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 0.6rem; }
 .control-note .table-wrap { margin-bottom: 1.2rem; }
 .control-note td, .control-note th { overflow-wrap: anywhere; }
+
+/* Reusable writing prompts */
+.prompt-page { max-width: 960px; }
+.prompt-page .note-nav,
+.prompt-bar,
+.prompt-actions:not([hidden]),
+.prompt-start {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.prompt-page .note-nav, .prompt-bar { justify-content: space-between; }
+.prompt-page h1 { font-size: clamp(2.1rem, 5vw, 3.5rem); text-wrap: balance; }
+.prompt-page h2 { font-size: 1.45rem; line-height: 1.2; }
+.prompt-page .prompt-start { margin-bottom: 0; }
+.prompt-start code { font-size: 0.875rem; overflow-wrap: anywhere; }
+.prompt-actions button,
+.prompt-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  font: 700 0.93rem/1.5 system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.prompt-actions button { color: white; background: var(--accent); }
+.prompt-actions button:hover { background: var(--accent-strong); }
+.prompt-actions a:hover { background: #eef7f6; }
+.prompt-page [role="status"] { color: var(--accent-strong); margin: 0.5rem 0 0; }
+.prompt-page pre {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: clamp(0.85rem, 2vw, 1.4rem);
+  max-height: 62vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 0.91rem/1.65 ui-monospace, monospace;
+}
+
+@media (max-width: 540px) {
+  .prompt-start strong, .prompt-actions { width: 100%; }
+  .prompt-actions button, .prompt-actions a { width: 100%; justify-content: center; }
+}
+
+@media print {
+  .prompt-page .prompt-actions { display: none; }
+  .prompt-page pre { max-height: none; overflow: visible; }
+}

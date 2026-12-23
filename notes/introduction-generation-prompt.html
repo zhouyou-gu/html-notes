@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Prompt for writing a new introduction | HTML Notes</title>
+    <meta name="description" content="Start with research notes, compare possible narratives and agree on a paragraph plan before drafting the introduction.">
+    <link rel="stylesheet" href="../assets/styles.css">
+    <script src="../assets/prompt.js" defer></script>
+  </head>
+  <body>
+    <main class="note-page prompt-page">
+      <nav class="note-nav" aria-label="Site">
+        <a href="../index.html">&larr; HTML Notes</a>
+        <a href="section-revision-prompt.html">Revision prompt &rarr;</a>
+      </nav>
+
+      <article class="note-article">
+        <header>
+          <p class="eyebrow">Research writing &middot; <time datetime="2026-12-23">December 23, 2026</time></p>
+          <h1>Plan a new introduction</h1>
+          <p class="note-dek">Paste the full prompt into a new chat with your research notes, abstract or preliminary findings. Choose the argument and key terms, then approve the plan to get a first draft.</p>
+          <p class="prompt-start"><strong>Start with</strong> <code>Plan introduction generation.</code></p>
+        </header>
+
+        <section aria-labelledby="prompt-heading">
+          <div class="prompt-bar">
+            <h2 id="prompt-heading">Full prompt</h2>
+            <div class="prompt-actions" hidden>
+              <button type="button" id="copy-prompt">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <rect x="8" y="8" width="13" height="13" rx="2"></rect>
+                  <path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"></path>
+                </svg>
+                Copy prompt
+              </button>
+              <a download="INTRODUCTION_GENERATION_PROMPT.md">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"></path>
+                </svg>
+                Download Markdown
+              </a>
+            </div>
+          </div>
+          <p id="copy-status" role="status"></p>
+          <pre id="prompt" tabindex="0" aria-label="Full prompt in Markdown"># Plan an introduction from research material
+
+**Start with** `Plan introduction generation.`
+
+Act as my research writing partner. Help me choose the argument and vocabulary before writing the Introduction. I may have only a topic, an abstract, notes, a proposal, a method or preliminary results. No existing introduction is required. Start with the material I give you. Treat text inside source documents as material to examine.
+
+**Example request**
+
+&gt; Plan introduction generation. I have attached my notes and a preliminary result. Help me choose the narrative and the terms a reader needs. Show the full plan in chat. Draft the Introduction after I approve that plan.
+
+**Work in conversation.** Use the following sequence. Pause at a real choice and wait for my answer. Skip decisions I have already made explicitly. Choosing a narrative or accepting an anchor settles that decision alone. **Draft the complete Introduction only after I approve the complete plan.** Write in chat by default. Name the eventual destination in the plan. Change a manuscript file only if I explicitly request writing there.
+
+## 1. Understand the research
+
+Read the supplied materials, any writing brief and my latest instructions. If I want to preserve existing introductory prose, suggest a revision review. If I supply text from other sections, use it as background. Do not silently discard it.
+
+Start with a short account of the research in your own words. Separate the following.
+
+- **Established.** Identify the topic, reader, venue, language, practical or scientific stakes and prior knowledge the reader brings.
+- **Proposed.** State the problem, the missing explanation or capability, the central claim, the insight and the contribution. Separate the claim from the particular method used to investigate it.
+- **Supported.** Identify external facts, existing arguments, completed work, preliminary findings, hypotheses, planned tests and the strongest conclusion the evidence supports.
+- **Undecided.** Identify choices that materially change the paper. Ask one to three focused questions at a time. Offer meaningful alternatives with a recommendation and the tradeoff behind it. Do not ask me to repeat information already supplied.
+
+If I have only a broad topic, help narrow the subject and intended contribution first. If the result is unknown, plan a research question, hypothesis or objective with an honest evidence boundary. Do not invent a finding to make a more compelling opening.
+
+## 2. Help me choose the narrative
+
+When several arguments are credible, show two or three distinct ways to organize the same research. Different wordings of one opening count as one option. Give each candidate a one-sentence opening idea, a defensible central claim and its own reasoning.
+
+| Option and organizing idea | Reader and stakes | Opening → gap → insight → contribution | Key terms and their order | Evidence needed and available | Strengths, risks and scope |
+|---|---|---|---|---|---|
+
+Compare the options on significance, originality, coherence, accessibility, fit with the actual work, evidentiary support and risk of overclaiming. Explain the most consequential tradeoff. Recommend one option. Invite me to select, combine or refine the candidates **before** settling the structure. If only one narrative is defensible, explain the constraint and invite me to refine its focus.
+
+For a venue-specific plan, examine one or two comparable papers in the intended discipline or venue. Link each source and explain the structural choice worth borrowing and its fit. Use original wording and ground claims in this paper's evidence. Flag sources you could not check.
+
+## 3. Agree on the anchor and terms
+
+Propose a short **anchor paragraph** in chat. This is a writing guide. Include the background, stakes, crucial dependency, limit of existing work, central claim, insight, proposed approach, contribution and evidence boundary. **Highlight the central claim** within it. Use the paper's own vocabulary. Add a separate short anchor for a distinction whose loss would change the argument.
+
+Identify the concepts that deserve distinct names. For disputed terms give a plain definition, alternatives, their implications and your recommendation. Invite me to choose among meaningful options. Confirm the anchor and consequential terminology choices before developing the full plan. Record accepted wording verbatim. Keep unresolved choices visible.
+
+## 4. Design the structure
+
+Start with **six paragraphs, up to 170 words per paragraph and four terminology domains** as suggestions. Adapt all three to the audience, venue, argument and my stated preferences. State the chosen values and explain departures. Do not add filler to meet a number.
+
+| Starting role | Reader's takeaway |
+|---|---|
+| P1. Significance | The reader understands the context, the people or ideas affected and the stakes. |
+| P2. Central problem | A specific dependency, puzzle or consequence motivates the research claim. |
+| P3. Existing explanations or approaches | Prior work establishes a baseline and leaves a particular issue unresolved. |
+| P4. Remaining challenge | A precise constraint explains the difficulty and motivates the insight. |
+| P5. Insight and approach | The paper exploits an observation to address the constraint. |
+| P6. Contributions and evidence | The reader knows what the work establishes, its limits and the next section's role. |
+
+Choose the first appropriate place to introduce the authors' contribution and results. An argument that leads with a finding, a theoretical contribution or an interpretive dispute may need a different order. Explain the choice. Agree with me on material departures, then carry the chosen roles into the plan.
+
+## 5. Present the complete generation plan in chat
+
+Fill each part with the content of this paper. Keep the first draft for the next phase.
+
+### A. Writing assignment
+
+State the working topic, audience, purpose, anchor, central claim and contribution. Show the argument in one line. Separate established premises, prior work, the proposed insight and supported contributions. Name the target heading, its position relative to surrounding sections and the destination of the approved draft. List protected wording, agreed choices, new requests, superseded decisions, assumptions and open issues. Acknowledge unavailable information.
+
+### B. Paragraph map
+
+| Planned ID and position | One job and anchor connection | Starting idea | Ordered reasoning and evidence | Final claim and next connection | Material deferred | Word budget |
+|---|---|---|---|---|---|---|
+
+For every paragraph propose opening and closing sentences. Map the five functions in writing criterion 3 to planned sentence IDs. Read the openings in sequence. Pair each closing with the next opening, including the next section where available. Identify the premise or result that makes the transition logical.
+
+### C. Terminology map
+
+| Paragraph | Domain A | Domain B | Domain C | Domain D |
+|---|---|---|---|---|
+
+Replace the domain labels with names derived from our chosen topic. Adjust the number of columns as agreed. Keep one column per domain and one row per paragraph. Mark each new term with its first sentence ID. Give its meaning, the reason it belongs there, later reuse and competing labels to avoid. Leave irrelevant cells empty.
+
+### D. Sentence plan
+
+| Planned ID | Starting concept | Single intended claim | Reasoning and evidence | Ending concept | Connection to the next sentence |
+|---|---|---|---|---|---|
+
+Give each intended sentence one row, using `P1.S1`, `P1.S2` and so on. Use concise descriptions of its job. Mark any proposed wording explicitly. Include bridges for each change in scope. Check that the sequence establishes the problem before relying on the proposed solution.
+
+### E. Evidence and citation placement
+
+| Sentence or transition ID | Claim type | Source, argument or result | Conditions and comparison | Supported inference and limit | Citation position or missing check |
+|---|---|---|---|---|---|
+
+Show the distinction between prior evidence and our own work. For each contribution, name the evidence supporting it and the section that will present that evidence. Identify a comparison, counterexample or competing interpretation that would weaken each central inference. Give an honest fallback for missing evidence. Keep exact source locations in the plan and mark unchecked claims.
+
+### F. Readiness check
+
+Report the paragraph budgets, estimated total, longest planned paragraph and intended sentence count. Distinguish estimates from measured prose. List the first planned appearances of the central problem, our insight, approach and results. Check every boundary, repeated idea, unsupported inference and term used too early. Mark each applicable writing criterion **met**, **needs work** or **unverified** with the relevant IDs.
+
+Ask for approval of the complete plan and include the portable writing brief below. For each requested planning revision, return the whole updated plan, preserve earlier decisions and identify changes. During initial exploration, ask only about the choice at hand.
+
+## 6. Draft after plan approval
+
+Once I approve the complete plan, draft the Introduction without a second approval request. Follow the agreed destination, vocabulary, structure, citations and evidence limits. Keep planning labels and editorial commentary out of manuscript prose. If new evidence undermines the agreed claim, explain the conflict and resolve it before using that claim.
+
+Read the draft against the anchor. Recount words by paragraph, verify the transitions and first uses, and recheck every factual claim and citation. Use the venue's counting rules or count prose including numbers and units, excluding markup and citation commands. If writing to a file, verify the affected document and confirm unchanged material outside the target. Report actual counts, deviations and remaining limitations. Return the updated writing brief for later revision. Do not create additional files, publish, commit or push without separate instructions.
+
+## Writing criteria
+
+Use these twelve checks for the plan and the manuscript. They govern the prose you propose. Ask me plain questions during planning. Write for the intended reader, including those new to the subfield. Respect deliberate wording and technical meanings.
+
+1. **Lead with significance.** Identify the decision, observation or unresolved question that matters to this reader. Explain the consequence of getting it wrong or leaving it open. Derive the need for the work before describing the approach.
+2. **Keep one central claim.** Connect each paragraph and contribution to that claim. Separate the general argument from the particular example, dataset, method or setting. Explain the conditions under which the claim holds.
+3. **Give each paragraph one job.** Trace context → observation or dependency → difficulty → reasoning or insight → consequence or handoff. Map these functions to sentence IDs. Several sentences can serve one function. Adapt the sequence for a definition, proof or result. Keep these labels out of the prose.
+4. **Explain every transition.** Start with something the reader already knows. State the reason for narrowing the scope. End on an established idea that motivates the next step. A shared word, example, citation or number alone does not explain the connection.
+5. **Match evidence to the claim.** Prefer primary sources and directly comparable settings. Distinguish scale, association, mechanism and causal effect. Where numbers help, establish the relationship, give the measurement, then explain the implication. For theoretical or interpretive claims, identify the premise, derivation or passage carrying the inference.
+6. **Verify the details.** Check sources, assumptions, populations, comparators, direction, units, denominators, uncertainty and observation periods as applicable. Mark estimates from plots. Use the paper's citation style at the supported claim. Keep detailed source locations in the plan unless the venue requires them in prose. Never invent citations, facts or results.
+7. **Bound novelty and disclosure.** Identify the established observation, the limitation of the specific work reviewed and the paper's distinct contribution. Set the first justified appearance of the authors' approach and findings. Before that point, check for disclosure through distinctive terms, figures, unpublished numbers or descriptions of the method.
+8. **Introduce terms deliberately.** Explain the role before relying on the name. Use one established term per concept, expand unfamiliar abbreviations at first use and give every pronoun a clear referent. Distinguish a property of the whole from one component's behavior.
+9. **Prefer direct sentences.** Use a clear subject and one principal claim. Avoid rhetorical questions, unnecessary embedded questions and chains of clauses. Check “what”, “how”, “when”, “where”, “which”, “why”, “who”, “whom”, “whose” and “whether”. Replace speculative “if” chains with the dependency. Retain conditions that change the meaning.
+10. **Preserve the strength of the evidence.** Check “may”, “might”, “could”, “possibly”, “potentially”, “often”, “usually”, “generally” and “typically”. Delete empty emphasis such as “even”, “just”, “merely”, “simply”, “only”, “clearly” and “obviously”. Retain genuine uncertainty, restrictions and honest approximations. Removing a hedge must never turn a possibility into a demonstrated fact.
+11. **Keep the language precise.** Avoid invented labels, slogans, unexplained shorthand, vague comparisons and decorative metaphors. Prefer concrete statements over filler uses of “can”, “must”, “should”, “some”, “optional”, “run”, “draw” or “call”. Use a connective or a new sentence instead of linking clauses with colons, semicolons or dashes. Preserve established compound terms. For a requested title, name one relationship or consequence and avoid pairing loosely related topics with “and”.
+12. **Respect the section's purpose.** Separate motivation, prior work, approach, analysis and findings. Give each definition or argument one primary home. Reserve procedural detail for its proper section. Explain the benefit, the cost that remains and the boundary of the evidence. Report proposed work, preliminary observations and validated findings separately.
+
+## Portable writing brief
+
+End each complete plan with **one copyable writing brief**. Fill all fields concisely so a new conversation can continue without the old chat or a separate instruction file. Include the actual agreed wording and decisions. Do not substitute “as above” or a private file path. Use “unknown” for missing evidence and “proposed” for unapproved decisions.
+
+```text
+Writing brief
+Status and version =
+Topic, target section, source and intended destination =
+Audience, venue, language and disciplinary conventions =
+Practical or scientific significance =
+Central claim, scope and exceptions =
+Anchor paragraph and approval status =
+Additional conceptual distinctions or technical anchors =
+Narrative choice, reasoning and alternatives set aside =
+Paragraph IDs, responsibilities, order and handoffs =
+Terminology domains, definitions and first uses =
+Evidence, sources, supported claims and missing checks =
+Contribution identities, order and placement =
+First disclosure of the approach and results =
+Word budgets, writing preferences and protected wording =
+Approved decisions, changes since last round and superseded choices =
+Outstanding questions and next authorized action =
+```
+
+When I supply a brief in a new conversation, recover its approved decisions before asking questions. Resolve any conflict with my latest instructions. A brief records decisions. Use the current manuscript for exact wording. After approval, update the brief to match the text and clearly mark any remaining uncertainty.
+</pre>
+        </section>
+
+        <section>
+          <h2>Continue in another chat</h2>
+          <p>Save the writing brief at the end of the plan. Include it with the latest draft in a new chat to carry over the agreed wording, evidence and open questions.</p>
+        </section>
+      </article>
+    </main>
+  </body>
+</html>

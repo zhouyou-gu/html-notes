@@ -3,6 +3,20 @@
   "updated": "2026-12-23",
   "notes": [
     {
+      "title": "Prompt for writing a new introduction",
+      "date": "2026-12-23",
+      "path": "notes/introduction-generation-prompt.html",
+      "summary": "Start with research notes, compare possible narratives and agree on a paragraph plan before drafting the introduction.",
+      "tags": ["research-writing", "prompt", "introduction"]
+    },
+    {
+      "title": "Prompt for revising a manuscript section",
+      "date": "2026-12-23",
+      "path": "notes/section-revision-prompt.html",
+      "summary": "Review an existing introduction or another section sentence by sentence. Check transitions, evidence and terminology before approving edits.",
+      "tags": ["research-writing", "prompt", "revision"]
+    },
+    {
       "title": "From Logic to Lean 4 — 2026-12-22",
       "date": "2026-12-22",
       "path": "notes/from-logic-to-lean-4-2026-12-22.html",
